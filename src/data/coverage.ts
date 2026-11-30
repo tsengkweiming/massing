@@ -2,7 +2,8 @@
  * Data availability for a selected site.
  *
  * The preprocessing scripts (scripts/plateau, scripts/jp-zoning, scripts/tw)
- * will append one entry per data pack to public/coverage.json. The UI only
+ * register one entry per data pack in data/coverage.json (git-ignored, served
+ * at /data by the Vite plugin in vite.config.ts). The UI only
  * claims a layer exists when a pack in that manifest covers the site, so it
  * never advertises data we have not actually prepared.
  */
@@ -36,6 +37,8 @@ export interface CoveragePack {
   /** [minLon, minLat, maxLon, maxLat] */
   bbox: [number, number, number, number];
   layers: Partial<Record<LayerKey, LayerSource>>;
+  /** Pack directory relative to data/, e.g. "packs/setagaya-office/". */
+  path?: string;
 }
 
 export interface CoverageManifest {
@@ -97,8 +100,17 @@ export function validateManifest(data: unknown): CoverageManifest {
   return m as CoverageManifest;
 }
 
-export async function loadCoverageManifest(url = `${import.meta.env.BASE_URL}coverage.json`): Promise<CoverageManifest> {
+export const DATA_BASE_URL = `${import.meta.env.BASE_URL}data/`;
+
+/** Missing manifest (no pack converted yet) is an empty manifest, not an error. */
+export async function loadCoverageManifest(url = `${DATA_BASE_URL}coverage.json`): Promise<CoverageManifest> {
   const res = await fetch(url);
+  if (res.status === 404) return { version: 1, packs: [] };
   if (!res.ok) throw new Error(`coverage.json: HTTP ${res.status}`);
   return validateManifest(await res.json());
+}
+
+/** URL of a file inside a pack directory. */
+export function packFileUrl(pack: CoveragePack, file: string): string | null {
+  return pack.path ? `${DATA_BASE_URL}${pack.path}${file}` : null;
 }

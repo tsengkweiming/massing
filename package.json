@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint . && tsc --noEmit",
-    "bench": "vitest bench --run"
+    "bench": "vitest bench --run",
+    "test:py": "uv run pytest -q"
   },
   "dependencies": {
     "maplibre-gl": "^5",

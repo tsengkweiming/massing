@@ -23,8 +23,10 @@ export function createBaseMap(container: HTMLElement): maplibregl.Map {
     zoom: PRESET_VIEWS[0].zoom,
     attributionControl: { compact: true },
     // Site editing needs a stable north-up view; rotation comes back with the 3D scene.
+    // Pitch is still available programmatically for the LOD1 preview.
     dragRotate: false,
     pitchWithRotate: false,
+    maxPitch: 70,
   });
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');

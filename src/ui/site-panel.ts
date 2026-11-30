@@ -9,6 +9,7 @@
 import type maplibregl from 'maplibre-gl';
 import { createBaseMap, PRESET_VIEWS } from '@/map/base-map';
 import { DrawController } from '@/map/draw';
+import { BuildingsLayer, type PackPreviewStats } from '@/map/buildings-layer';
 import { bboxOf, isSelfIntersecting, polygonArea, polygonPerimeter, ringCenter, ringToLocal } from '@/map/geometry';
 import { parseSiteFile } from '@/map/import';
 import { checkAreaLimits, formatArea } from '@/map/limits';
@@ -82,6 +83,9 @@ export function summarizeSite(site: Site): SiteSummary {
 export class SiteApp {
   readonly map: maplibregl.Map;
   private readonly draw: DrawController;
+  private readonly buildings: BuildingsLayer;
+  private previewStats: PackPreviewStats | null = null;
+  private readonly previewBox: HTMLElement;
   private manifest: CoverageManifest | null = null;
   private manifestError: string | null = null;
 
@@ -178,7 +182,8 @@ export class SiteApp {
     const dataSection = el('section', SECTION);
     dataSection.append(el('h2', HEADING, '資料可用性'));
     this.dataBox = el('div', 'flex flex-col gap-1.5 text-sm');
-    dataSection.append(this.dataBox);
+    this.previewBox = el('div', 'flex flex-col gap-1.5 text-xs text-neutral-400');
+    dataSection.append(this.dataBox, this.previewBox);
 
     // Footer
     const footer = el('div', 'mt-auto flex flex-col gap-1 text-xs text-neutral-500');
@@ -198,6 +203,7 @@ export class SiteApp {
 
     this.map = createBaseMap(mapBox);
     this.draw = new DrawController(this.map);
+    this.buildings = new BuildingsLayer(this.map);
 
     this.searchInput.addEventListener('input', () => this.scheduleSearch());
     this.searchInput.addEventListener('keydown', (e) => {
@@ -216,8 +222,11 @@ export class SiteApp {
     this.renderSite();
 
     loadCoverageManifest()
-      .then((m) => {
+      .then(async (m) => {
         this.manifest = m;
+        this.renderSite();
+        this.previewStats = await this.buildings.loadFromManifest(m);
+        this.renderPreview();
       })
       .catch((err: unknown) => {
         this.manifestError = err instanceof Error ? err.message : String(err);
@@ -228,6 +237,33 @@ export class SiteApp {
   dispose(): void {
     this.draw.dispose();
     this.map.remove();
+  }
+
+  /** Status and controls for the LOD1 preview of converted packs. */
+  private renderPreview(): void {
+    const st = this.previewStats;
+    this.previewBox.replaceChildren();
+    if (!st || (st.packs === 0 && st.failures.length === 0)) return;
+    if (st.packs > 0) {
+      this.previewBox.append(
+        el('p', '', `LOD1 預覽：${st.packs} 個資料包、${st.buildings.toLocaleString('en-US')} 棟。黃色為高度不明（以 3 m 顯示）。`),
+      );
+      const row = el('div', 'flex gap-2');
+      const tilt = el('button', BUTTON, '傾斜檢視');
+      tilt.type = 'button';
+      tilt.addEventListener('click', () => this.map.easeTo({ pitch: this.map.getPitch() > 1 ? 0 : 55, duration: 600 }));
+      const toggle = el('button', BUTTON, '隱藏建物');
+      toggle.type = 'button';
+      let visible = true;
+      toggle.addEventListener('click', () => {
+        visible = !visible;
+        this.buildings.setVisible(visible);
+        toggle.textContent = visible ? '隱藏建物' : '顯示建物';
+      });
+      row.append(tilt, toggle);
+      this.previewBox.append(row);
+    }
+    for (const f of st.failures) this.previewBox.append(el('p', 'text-rose-400', `資料包載入失敗：${f}`));
   }
 
   private renderTools(): void {

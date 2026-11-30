@@ -1,0 +1,53 @@
+{
+  "format": "massing-building-pack",
+  "formatVersion": 1,
+  "id": "fixture",
+  "name": "PLATEAU fixture",
+  "country": "JP",
+  "createdAt": "2026-11-30T00:00:00+00:00",
+  "crs": "EPSG:6677",
+  "jgdZone": 9,
+  "origin": {
+    "lon": 139.6531,
+    "lat": 35.6464,
+    "easting": -16321.112489378282,
+    "northing": -39215.061696550554,
+    "elevation": 36.0
+  },
+  "bbox": [
+    139.6530988,
+    35.6464,
+    139.6535638,
+    35.6469412
+  ],
+  "radius": 500.0,
+  "source": {
+    "name": "Project PLATEAU",
+    "cityCode": "13112",
+    "cityName": null,
+    "year": null,
+    "spec": null,
+    "files": [
+      "fixture_bldg_6697_op.gml"
+    ]
+  },
+  "license": "CC BY 4.0 相容（PLATEAU Policy）；出典：国土交通省 Project PLATEAU",
+  "usageLabels": {
+    "401": "業務施設",
+    "402": "商業施設",
+    "411": "住宅"
+  },
+  "stats": {
+    "buildings": 4,
+    "rings": 5,
+    "vertices": 20,
+    "lod2Buildings": 1,
+    "triangles": 16,
+    "missingMeasuredHeight": 2,
+    "missingStoreys": 1,
+    "missingYear": 3,
+    "missingBase": 0,
+    "skippedNoGeometry": 0,
+    "duplicateIds": 0
+  }
+}

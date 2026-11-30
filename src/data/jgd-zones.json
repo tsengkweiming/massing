@@ -1,0 +1,194 @@
+{
+  "_source": "平成14年国土交通省告示第9号（平面直角座標系の原点・適用区域）, 国土地理院",
+  "zones": [
+    {
+      "zone": 1,
+      "roman": "I",
+      "lat": 33,
+      "lonDeg": 129,
+      "lonMin": 30
+    },
+    {
+      "zone": 2,
+      "roman": "II",
+      "lat": 33,
+      "lonDeg": 131,
+      "lonMin": 0
+    },
+    {
+      "zone": 3,
+      "roman": "III",
+      "lat": 36,
+      "lonDeg": 132,
+      "lonMin": 10
+    },
+    {
+      "zone": 4,
+      "roman": "IV",
+      "lat": 33,
+      "lonDeg": 133,
+      "lonMin": 30
+    },
+    {
+      "zone": 5,
+      "roman": "V",
+      "lat": 36,
+      "lonDeg": 134,
+      "lonMin": 20
+    },
+    {
+      "zone": 6,
+      "roman": "VI",
+      "lat": 36,
+      "lonDeg": 136,
+      "lonMin": 0
+    },
+    {
+      "zone": 7,
+      "roman": "VII",
+      "lat": 36,
+      "lonDeg": 137,
+      "lonMin": 10
+    },
+    {
+      "zone": 8,
+      "roman": "VIII",
+      "lat": 36,
+      "lonDeg": 138,
+      "lonMin": 30
+    },
+    {
+      "zone": 9,
+      "roman": "IX",
+      "lat": 36,
+      "lonDeg": 139,
+      "lonMin": 50
+    },
+    {
+      "zone": 10,
+      "roman": "X",
+      "lat": 40,
+      "lonDeg": 140,
+      "lonMin": 50
+    },
+    {
+      "zone": 11,
+      "roman": "XI",
+      "lat": 44,
+      "lonDeg": 140,
+      "lonMin": 15
+    },
+    {
+      "zone": 12,
+      "roman": "XII",
+      "lat": 44,
+      "lonDeg": 142,
+      "lonMin": 15
+    },
+    {
+      "zone": 13,
+      "roman": "XIII",
+      "lat": 44,
+      "lonDeg": 144,
+      "lonMin": 15
+    },
+    {
+      "zone": 14,
+      "roman": "XIV",
+      "lat": 26,
+      "lonDeg": 142,
+      "lonMin": 0
+    },
+    {
+      "zone": 15,
+      "roman": "XV",
+      "lat": 26,
+      "lonDeg": 127,
+      "lonMin": 30
+    },
+    {
+      "zone": 16,
+      "roman": "XVI",
+      "lat": 26,
+      "lonDeg": 124,
+      "lonMin": 0
+    },
+    {
+      "zone": 17,
+      "roman": "XVII",
+      "lat": 26,
+      "lonDeg": 131,
+      "lonMin": 0
+    },
+    {
+      "zone": 18,
+      "roman": "XVIII",
+      "lat": 20,
+      "lonDeg": 136,
+      "lonMin": 0
+    },
+    {
+      "zone": 19,
+      "roman": "XIX",
+      "lat": 26,
+      "lonDeg": 154,
+      "lonMin": 0
+    }
+  ],
+  "_prefectureNote": "Prefectures split across several zones map to the zone of their main territory and are listed in multiZonePrefectures: 北海道 XI/XII/XIII (XII covers 札幌), 東京都 IX + XIV/XVIII/XIX (小笠原 etc.), 鹿児島県 II + I (southwestern islands), 沖縄県 XV + XVI/XVII.",
+  "prefectureZone": {
+    "1": 12,
+    "2": 10,
+    "3": 10,
+    "4": 10,
+    "5": 10,
+    "6": 10,
+    "7": 9,
+    "8": 9,
+    "9": 9,
+    "10": 9,
+    "11": 9,
+    "12": 9,
+    "13": 9,
+    "14": 9,
+    "15": 8,
+    "16": 7,
+    "17": 7,
+    "18": 6,
+    "19": 8,
+    "20": 8,
+    "21": 7,
+    "22": 8,
+    "23": 7,
+    "24": 6,
+    "25": 6,
+    "26": 6,
+    "27": 6,
+    "28": 5,
+    "29": 6,
+    "30": 6,
+    "31": 5,
+    "32": 3,
+    "33": 5,
+    "34": 3,
+    "35": 3,
+    "36": 4,
+    "37": 4,
+    "38": 4,
+    "39": 4,
+    "40": 2,
+    "41": 2,
+    "42": 1,
+    "43": 2,
+    "44": 2,
+    "45": 2,
+    "46": 2,
+    "47": 15
+  },
+  "multiZonePrefectures": [
+    1,
+    13,
+    46,
+    47
+  ]
+}

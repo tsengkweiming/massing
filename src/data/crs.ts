@@ -4,7 +4,8 @@
  *
  * - Japan: JGD2011 平面直角座標系, zones I-XIX (EPSG:6669-6687).
  *   Zone origins and the prefecture assignment follow 平成14年国土交通省告示第9号
- *   (平面直角座標系の原点・適用区域), as published by 国土地理院.
+ *   (平面直角座標系の原点・適用区域), as published by 国土地理院; the numbers are in
+ *   jgd-zones.json.
  * - Taiwan: TWD97 TM2 (EPSG:3826, central meridian 121E) for Taiwan island,
  *   EPSG:3825 (119E) for Penghu, Kinmen and Matsu.
  * - Lon/lat input is WGS84. JGD2011 and TWD97 are both ITRF-based on GRS80;
@@ -20,46 +21,21 @@
  */
 
 import proj4 from 'proj4';
+import jgdZones from './jgd-zones.json';
 
 export const WGS84 = 'EPSG:4326';
 
-interface ZoneDef {
-  /** Roman numeral as used in Japanese documents. */
-  roman: string;
-  latDeg: number;
-  /** Origin longitude as [degrees, minutes]. */
-  lon: [number, number];
-}
-
-/** JGD2011 plane rectangular zones I-XIX; index 0 = zone I (EPSG:6669). */
-const JGD_ZONES: readonly ZoneDef[] = [
-  { roman: 'I', latDeg: 33, lon: [129, 30] },
-  { roman: 'II', latDeg: 33, lon: [131, 0] },
-  { roman: 'III', latDeg: 36, lon: [132, 10] },
-  { roman: 'IV', latDeg: 33, lon: [133, 30] },
-  { roman: 'V', latDeg: 36, lon: [134, 20] },
-  { roman: 'VI', latDeg: 36, lon: [136, 0] },
-  { roman: 'VII', latDeg: 36, lon: [137, 10] },
-  { roman: 'VIII', latDeg: 36, lon: [138, 30] },
-  { roman: 'IX', latDeg: 36, lon: [139, 50] },
-  { roman: 'X', latDeg: 40, lon: [140, 50] },
-  { roman: 'XI', latDeg: 44, lon: [140, 15] },
-  { roman: 'XII', latDeg: 44, lon: [142, 15] },
-  { roman: 'XIII', latDeg: 44, lon: [144, 15] },
-  { roman: 'XIV', latDeg: 26, lon: [142, 0] },
-  { roman: 'XV', latDeg: 26, lon: [127, 30] },
-  { roman: 'XVI', latDeg: 26, lon: [124, 0] },
-  { roman: 'XVII', latDeg: 26, lon: [131, 0] },
-  { roman: 'XVIII', latDeg: 20, lon: [136, 0] },
-  { roman: 'XIX', latDeg: 26, lon: [154, 0] },
-];
-
+/**
+ * Zone origins and the prefecture table live in jgd-zones.json so the Python
+ * preprocessing scripts read exactly the same numbers.
+ */
+const JGD_ZONES = jgdZones.zones;
 export const JGD_ZONE_COUNT = JGD_ZONES.length;
 
 export function jgdZoneOrigin(zone: number): { lat: number; lon: number; roman: string } {
   const z = JGD_ZONES[zone - 1];
-  if (!z) throw new Error(`JGD2011 zone must be 1-19, got ${zone}`);
-  return { lat: z.latDeg, lon: z.lon[0] + z.lon[1] / 60, roman: z.roman };
+  if (!z || z.zone !== zone) throw new Error(`JGD2011 zone must be 1-19, got ${zone}`);
+  return { lat: z.lat, lon: z.lonDeg + z.lonMin / 60, roman: z.roman };
 }
 
 export function jgdEpsg(zone: number): string {
@@ -101,38 +77,12 @@ export function registerCrsDefinitions(): void {
  * Prefectures split across several zones map to the zone of their main
  * territory; MULTI_ZONE_PREFECTURES lists them so callers can warn.
  */
-const PREFECTURE_ZONE: Readonly<Record<number, number>> = {
-  1: 12, // 北海道: XI / XII / XIII by 振興局; XII covers 札幌
-  2: 10, 3: 10, 4: 10, 5: 10, 6: 10,
-  7: 9, 8: 9, 9: 9, 10: 9, 11: 9, 12: 9,
-  13: 9, // 東京都: IX for the mainland and 伊豆諸島; XIV / XVIII / XIX for 小笠原 etc.
-  14: 9,
-  15: 8,
-  16: 7, 17: 7,
-  18: 6,
-  19: 8, 20: 8,
-  21: 7,
-  22: 8,
-  23: 7,
-  24: 6, 25: 6, 26: 6, 27: 6,
-  28: 5,
-  29: 6, 30: 6,
-  31: 5,
-  32: 3,
-  33: 5,
-  34: 3, 35: 3,
-  36: 4, 37: 4, 38: 4, 39: 4,
-  40: 2, 41: 2,
-  42: 1,
-  43: 2, 44: 2, 45: 2,
-  46: 2, // 鹿児島県: II for the mainland; I for the islands south-west of it (奄美 etc.)
-  47: 15, // 沖縄県: XV for 沖縄本島; XVI 先島, XVII 大東
-};
+const PREFECTURE_ZONE: Readonly<Record<string, number>> = jgdZones.prefectureZone;
 
-export const MULTI_ZONE_PREFECTURES: ReadonlySet<number> = new Set([1, 13, 46, 47]);
+export const MULTI_ZONE_PREFECTURES: ReadonlySet<number> = new Set(jgdZones.multiZonePrefectures);
 
 export function jgdZoneForPrefecture(prefectureCode: number): number {
-  const z = PREFECTURE_ZONE[prefectureCode];
+  const z = PREFECTURE_ZONE[String(prefectureCode)];
   if (z === undefined) throw new Error(`unknown prefecture code ${prefectureCode}`);
   return z;
 }

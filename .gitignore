@@ -13,3 +13,8 @@ scripts/**/.venv
 # local-only project notes
 CLAUDE.md
 todo.md
+
+# Python (uv)
+.venv/
+__pycache__/
+.pytest_cache/

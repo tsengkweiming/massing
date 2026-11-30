@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gml:Dictionary xmlns:gml="http://www.opengis.net/gml" gml:id="cl_fixture">
+  <gml:name>Building_usage</gml:name>
+  <gml:dictionaryEntry><gml:Definition gml:id="Building_usage_1"><gml:description>業務施設</gml:description><gml:name>401</gml:name></gml:Definition></gml:dictionaryEntry>
+  <gml:dictionaryEntry><gml:Definition gml:id="Building_usage_2"><gml:description>商業施設</gml:description><gml:name>402</gml:name></gml:Definition></gml:dictionaryEntry>
+  <gml:dictionaryEntry><gml:Definition gml:id="Building_usage_5"><gml:description>住宅</gml:description><gml:name>411</gml:name></gml:Definition></gml:dictionaryEntry>
+</gml:Dictionary>
