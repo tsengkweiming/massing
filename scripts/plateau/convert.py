@@ -80,7 +80,7 @@ def update_coverage(coverage_path: Path, entry: dict) -> None:
     manifest["packs"] = [p for p in manifest.get("packs", []) if p.get("id") != entry["id"]] + [entry]
     manifest["packs"].sort(key=lambda p: p["id"])
     coverage_path.parent.mkdir(parents=True, exist_ok=True)
-    coverage_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    coverage_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -210,7 +210,7 @@ def main(argv: list[str] | None = None) -> int:
             "duplicateIds": duplicates,
         },
     }
-    (out_dir / "pack.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (out_dir / "pack.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
 
     packs_root = (args.coverage.parent / "packs").resolve()
     if not args.no_coverage and out_dir.resolve().is_relative_to(packs_root):

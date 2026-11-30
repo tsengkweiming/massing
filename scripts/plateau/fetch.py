@@ -95,7 +95,7 @@ def main(argv: list[str] | None = None) -> int:
         "radius": args.radius,
         "files": [{"code": f["code"], "url": f["url"], "fileSize": f.get("fileSize")} for f in files],
     }
-    (args.out / "source.json").write_text(json.dumps(source, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    (args.out / "source.json").write_text(json.dumps(source, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {args.out / 'source.json'}")
     return 0
 

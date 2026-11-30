@@ -195,8 +195,8 @@ def convert_args(out_dir: Path) -> list[str]:
 
 def main() -> None:
     (OUT / "codelists").mkdir(parents=True, exist_ok=True)
-    (OUT / "fixture_bldg_6697_op.gml").write_text(make_gml(), encoding="utf-8")
-    (OUT / "codelists" / "Building_usage.xml").write_text(CODELIST, encoding="utf-8")
+    (OUT / "fixture_bldg_6697_op.gml").write_text(make_gml(), encoding="utf-8", newline="\n")
+    (OUT / "codelists" / "Building_usage.xml").write_text(CODELIST, encoding="utf-8", newline="\n")
     import convert
 
     convert.main(convert_args(OUT / "pack"))
