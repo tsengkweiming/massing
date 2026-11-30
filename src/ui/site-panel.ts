@@ -16,7 +16,9 @@ import { checkAreaLimits, formatArea } from '@/map/limits';
 import { type SearchResult, searchPlaces } from '@/map/search';
 import { type Site, type Tool, siteStore } from '@/map/store';
 import { createSiteFrame } from '@/data/crs';
+import { getPack, packForPoint } from '@/data/plateau/pack-cache';
 import {
+  type CoveragePack,
   type CoverageManifest,
   LAYER_KEYS,
   LAYER_LABELS,
@@ -86,6 +88,10 @@ export class SiteApp {
   private readonly buildings: BuildingsLayer;
   private previewStats: PackPreviewStats | null = null;
   private readonly previewBox: HTMLElement;
+  private readonly mapBox: HTMLElement;
+  /** Open 3D view, if any. Typed loosely so the three.js chunk loads only on demand. */
+  private sceneView: { dispose(): void; backend: string; onSiteCount: number } | null = null;
+  private sceneOpening = false;
   private manifest: CoverageManifest | null = null;
   private manifestError: string | null = null;
 
@@ -107,6 +113,7 @@ export class SiteApp {
       'w-full md:w-80 shrink-0 h-[45dvh] md:h-full overflow-y-auto bg-neutral-900 border-t md:border-t-0 md:border-r border-neutral-800 p-4 flex flex-col gap-5',
     );
     const mapBox = el('div', 'flex-1 min-h-0 relative');
+    this.mapBox = mapBox;
     shell.append(aside, mapBox);
     root.append(shell);
 
@@ -216,7 +223,10 @@ export class SiteApp {
     siteStore.subscribe((s, prev) => {
       if (s.tool !== prev.tool) this.renderTools();
       if (s.hint !== prev.hint) this.hint.textContent = s.hint ?? '';
-      if (s.site !== prev.site) this.renderSite();
+      if (s.site !== prev.site) {
+        this.closeScene();
+        this.renderSite();
+      }
     });
     this.renderTools();
     this.renderSite();
@@ -237,6 +247,37 @@ export class SiteApp {
   dispose(): void {
     this.draw.dispose();
     this.map.remove();
+  }
+
+  private async openScene(site: Site, entry: CoveragePack): Promise<void> {
+    if (this.sceneView || this.sceneOpening) return;
+    this.sceneOpening = true;
+    this.renderSite();
+    try {
+      const [{ SiteScene }, loaded] = await Promise.all([import('@/scene/site-scene'), getPack(entry)]);
+      if (siteStore.getState().site !== site) return; // site changed while loading
+      this.sceneView = await SiteScene.create(this.mapBox, {
+        loaded,
+        siteRing: site.ring,
+        onClose: () => this.closeScene(),
+        // `?webgl` forces the WebGL2 fallback, to test it on WebGPU machines.
+        forceWebGL: new URLSearchParams(location.search).has('webgl'),
+      });
+      if (import.meta.env.DEV) (window as unknown as Record<string, unknown>)['__scene'] = this.sceneView;
+    } catch (err) {
+      siteStore.getState().setHint(`3D 檢視開啟失敗：${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      this.sceneOpening = false;
+      this.renderSite();
+    }
+  }
+
+  private closeScene(): void {
+    if (!this.sceneView) return;
+    this.sceneView.dispose();
+    this.sceneView = null;
+    if (import.meta.env.DEV) delete (window as unknown as Record<string, unknown>)['__scene'];
+    this.renderSite();
   }
 
   /** Status and controls for the LOD1 preview of converted packs. */
@@ -390,6 +431,15 @@ export class SiteApp {
     dl2.type = 'button';
     dl2.addEventListener('click', () => downloadSite(site));
     actions.append(clear, dl2);
+    const entry = this.manifest ? packForPoint(this.manifest.packs, s.center[0], s.center[1]) : null;
+    const view3d = el('button', BUTTON, this.sceneView ? '3D 檢視中' : '3D 檢視');
+    view3d.type = 'button';
+    view3d.disabled = !entry || this.sceneOpening || this.sceneView !== null;
+    view3d.title = entry ? `以 ${entry.name} 顯示` : '基地中心不在任何建物資料包範圍內';
+    view3d.addEventListener('click', () => {
+      if (entry) void this.openScene(site, entry);
+    });
+    actions.append(view3d);
     this.siteBox.append(actions);
 
     // Data availability

@@ -11,8 +11,9 @@ import type maplibregl from 'maplibre-gl';
 import type { GeoJSONSource } from 'maplibre-gl';
 import type { Feature, FeatureCollection, MultiPolygon, Position } from 'geojson';
 import { fromProjected } from '@/data/crs';
-import { type CoverageManifest, packFileUrl } from '@/data/coverage';
-import { type BuildingPack, buildingRings, displayHeight, loadBuildingPack } from '@/data/plateau/pack';
+import type { CoverageManifest } from '@/data/coverage';
+import { type BuildingPack, buildingRings, displayHeight } from '@/data/plateau/pack';
+import { getPack } from '@/data/plateau/pack-cache';
 
 const SOURCE = 'plateau-buildings';
 const LAYER = 'plateau-buildings-3d';
@@ -98,15 +99,9 @@ export class BuildingsLayer {
     const stats: PackPreviewStats = { packs: 0, buildings: 0, failures: [] };
     for (const entry of manifest.packs) {
       if (!entry.layers.buildings || this.loadedIds.has(entry.id)) continue;
-      const binUrl = packFileUrl(entry, 'buildings.bin');
-      const metaUrl = packFileUrl(entry, 'pack.json');
-      if (!binUrl || !metaUrl) continue;
+      if (!entry.path) continue;
       try {
-        type PackMeta = { usageLabels?: Record<string, string> };
-        const [pack, meta] = await Promise.all([
-          loadBuildingPack(binUrl),
-          fetch(metaUrl).then((r): Promise<PackMeta> => (r.ok ? r.json() : Promise.resolve({}))),
-        ]);
+        const { pack, meta } = await getPack(entry);
         const fc = packToGeoJson(pack, meta.usageLabels ?? {});
         this.collection = {
           type: 'FeatureCollection',
