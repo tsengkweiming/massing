@@ -96,7 +96,7 @@ export class Lbm2dDemo {
         <p class="text-xs text-neutral-500 max-w-prose">
           Vorticity, blue = clockwise, red = counter-clockwise. The CPU TypeScript solver is the
           ground truth; the WebGPU kernels are checked against it pass by pass
-          (<a class="underline" href="?verify">run verification</a>).
+          (<a class="underline" href="?verify">run verification</a>, <a class="underline" href="./">back to map</a>).
         </p>
       </div>`;
     this.canvas = root.querySelector('canvas') as HTMLCanvasElement;

@@ -204,6 +204,9 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4
         version: 4.3.5(vite@7.3.8(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0))
+      '@types/geojson':
+        specifier: ^7946.0.16
+        version: 7946.0.16
       '@types/node':
         specifier: ^22.20.7
         version: 22.20.7

@@ -1,0 +1,104 @@
+/**
+ * Data availability for a selected site.
+ *
+ * The preprocessing scripts (scripts/plateau, scripts/jp-zoning, scripts/tw)
+ * will append one entry per data pack to public/coverage.json. The UI only
+ * claims a layer exists when a pack in that manifest covers the site, so it
+ * never advertises data we have not actually prepared.
+ */
+
+import type { Country } from './crs';
+
+export type LayerKey = 'buildings' | 'zoning' | 'roads' | 'terrain';
+
+export const LAYER_LABELS: Readonly<Record<LayerKey, string>> = {
+  buildings: '建物',
+  zoning: '用途地域／使用分區',
+  roads: '道路與路寬',
+  terrain: '地形',
+};
+
+export const LAYER_KEYS: readonly LayerKey[] = ['buildings', 'zoning', 'roads', 'terrain'];
+
+export interface LayerSource {
+  /** Human-readable source, e.g. "PLATEAU 2023 LOD2". */
+  source: string;
+  /** Attribution / licence line shown in the UI. */
+  license?: string;
+  /** Known quality limits, shown honestly in the UI (todo.md §3). */
+  note?: string;
+}
+
+export interface CoveragePack {
+  id: string;
+  name: string;
+  country: Country;
+  /** [minLon, minLat, maxLon, maxLat] */
+  bbox: [number, number, number, number];
+  layers: Partial<Record<LayerKey, LayerSource>>;
+}
+
+export interface CoverageManifest {
+  version: 1;
+  packs: CoveragePack[];
+}
+
+export type Availability = 'available' | 'partial' | 'missing';
+
+export interface LayerAvailability {
+  status: Availability;
+  sources: LayerSource[];
+}
+
+type BBox = [number, number, number, number];
+
+function contains(outer: BBox, inner: BBox): boolean {
+  return inner[0] >= outer[0] && inner[1] >= outer[1] && inner[2] <= outer[2] && inner[3] <= outer[3];
+}
+
+function intersects(a: BBox, b: BBox): boolean {
+  return a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3];
+}
+
+/**
+ * Per layer: 'available' when one pack's bbox contains the whole site,
+ * 'partial' when packs only overlap it, 'missing' otherwise.
+ */
+export function evaluateCoverage(
+  manifest: CoverageManifest,
+  siteBbox: BBox,
+): Record<LayerKey, LayerAvailability> {
+  const result = {} as Record<LayerKey, LayerAvailability>;
+  for (const key of LAYER_KEYS) {
+    let status: Availability = 'missing';
+    const sources: LayerSource[] = [];
+    for (const pack of manifest.packs) {
+      const layer = pack.layers[key];
+      if (!layer || !intersects(pack.bbox, siteBbox)) continue;
+      sources.push(layer);
+      if (contains(pack.bbox, siteBbox)) status = 'available';
+      else if (status === 'missing') status = 'partial';
+    }
+    result[key] = { status, sources };
+  }
+  return result;
+}
+
+export function validateManifest(data: unknown): CoverageManifest {
+  const m = data as Partial<CoverageManifest> | null;
+  if (!m || m.version !== 1 || !Array.isArray(m.packs)) {
+    throw new Error('coverage.json: expected { version: 1, packs: [...] }');
+  }
+  for (const p of m.packs) {
+    if (!p.id || !Array.isArray(p.bbox) || p.bbox.length !== 4 || typeof p.layers !== 'object') {
+      throw new Error(`coverage.json: malformed pack ${JSON.stringify(p).slice(0, 80)}`);
+    }
+  }
+  return m as CoverageManifest;
+}
+
+export async function loadCoverageManifest(url = `${import.meta.env.BASE_URL}coverage.json`): Promise<CoverageManifest> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`coverage.json: HTTP ${res.status}`);
+  return validateManifest(await res.json());
+}

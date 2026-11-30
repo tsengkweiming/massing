@@ -22,6 +22,7 @@
   "devDependencies": {
     "@eslint/js": "^9",
     "@tailwindcss/vite": "^4",
+    "@types/geojson": "^7946.0.16",
     "@types/node": "^22.20.7",
     "@types/proj4": "^2",
     "@types/three": "^0.182",

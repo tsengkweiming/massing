@@ -31,7 +31,7 @@ export async function runGpuVerifyPage(root: HTMLElement): Promise<void> {
       <div class="flex items-baseline gap-3">
         <h1 class="text-lg font-semibold tracking-tight">massing</h1>
         <span class="text-sm text-neutral-400">D2Q9 WebGPU verification</span>
-        <a class="text-sm underline text-neutral-400 ml-auto" href="./">back to demo</a>
+        <a class="text-sm underline text-neutral-400 ml-auto" href="?lbm">back to demo</a>
       </div>
       <p data-role="adapter" class="font-mono text-xs text-neutral-400">requesting adapter…</p>
       <table class="text-sm border-collapse">
