@@ -32,6 +32,8 @@ export interface WindRunOptions {
   cellBudget: number;
   /** Buildings to leave out (e.g. existing buildings on the site). */
   exclude?: ReadonlySet<number>;
+  /** Design massing triangles (scene frame) to add as solids. */
+  extraTriangles?: Float32Array;
 }
 
 export interface WindFrame {
@@ -64,7 +66,10 @@ export function prepareWind(opts: Omit<WindRunOptions, 'device'>): WindSetup {
     directionDeg: opts.directionDeg,
     cellBudget: opts.cellBudget,
   });
-  const voxels = voxelizeBuildings(opts.pack, domain, opts.center, opts.exclude ? { exclude: opts.exclude } : {});
+  const voxels = voxelizeBuildings(opts.pack, domain, opts.center, {
+    ...(opts.exclude ? { exclude: opts.exclude } : {}),
+    ...(opts.extraTriangles ? { extraTriangles: opts.extraTriangles } : {}),
+  });
   const units = windUnits({ dx: domain.dx, ny: domain.ny, u10: opts.u10, category: opts.roughness });
   // Use the mean inflow speed over the height for the flow-through time.
   let mean = 0;
@@ -74,7 +79,11 @@ export function prepareWind(opts: Omit<WindRunOptions, 'device'>): WindSetup {
 }
 
 export class WindRun {
-  readonly setup: WindSetup;
+  setup: WindSetup;
+  private readonly pack: BuildingPack;
+  private readonly center: [number, number];
+  /** Averaging starts once the step count passes this. */
+  private warmupUntil: number;
   private readonly gpu: D3Q19Gpu;
   private readonly device: GPUDevice;
   private running = false;
@@ -86,10 +95,30 @@ export class WindRun {
   /** Steps between slice samples while averaging. */
   private readonly sampleEvery = 10;
 
-  private constructor(device: GPUDevice, setup: WindSetup, gpu: D3Q19Gpu) {
+  private constructor(device: GPUDevice, setup: WindSetup, gpu: D3Q19Gpu, pack: BuildingPack, center: [number, number]) {
     this.device = device;
     this.setup = setup;
     this.gpu = gpu;
+    this.pack = pack;
+    this.center = center;
+    this.warmupUntil = setup.flowThroughSteps;
+  }
+
+  /**
+   * Swap the solids (design change) and keep the current flow field: the LBM
+   * state is a good initial guess, so a third of a flow-through is enough to
+   * settle before averaging again, instead of a full warm-up.
+   */
+  updateSolids(opts: { exclude?: ReadonlySet<number>; extraTriangles?: Float32Array }): void {
+    const voxels = voxelizeBuildings(this.pack, this.setup.domain, this.center, {
+      ...(opts.exclude ? { exclude: opts.exclude } : {}),
+      ...(opts.extraTriangles ? { extraTriangles: opts.extraTriangles } : {}),
+    });
+    this.setup = { ...this.setup, voxels };
+    this.gpu.setCellTypes(voxels.solid);
+    this.averaging = false;
+    this.warmupUntil = this.gpu.steps + Math.ceil(this.setup.flowThroughSteps / 3);
+    this.gpu.resetMean();
   }
 
   static async create(opts: WindRunOptions): Promise<WindRun> {
@@ -109,7 +138,7 @@ export class WindRun {
     const s = sliceForHeight(PEDESTRIAN_HEIGHT_M, domain.dx, domain.ny);
     gpu.setSlice(s.y0, s.w);
     gpu.initializeFromInlet();
-    return new WindRun(opts.device, setup, gpu);
+    return new WindRun(opts.device, setup, gpu, opts.pack, opts.center);
   }
 
   get steps(): number {
@@ -136,12 +165,12 @@ export class WindRun {
   }
 
   private async run(onFrame: (f: WindFrame) => void): Promise<void> {
-    const { domain, units, flowThroughSteps } = this.setup;
-    const cells = domain.nx * domain.ny * domain.nz;
+    const { flowThroughSteps } = this.setup;
+    const cells = this.setup.domain.nx * this.setup.domain.ny * this.setup.domain.nz;
     let lastEmit = 0;
     while (this.running && !this.disposed) {
       const t0 = performance.now();
-      if (!this.averaging && this.gpu.steps >= flowThroughSteps) {
+      if (!this.averaging && this.gpu.steps >= this.warmupUntil) {
         // Warm-up done: start the time average from a clean slate.
         this.averaging = true;
         this.gpu.resetMean();
@@ -159,6 +188,7 @@ export class WindRun {
         lastEmit = performance.now();
         const slice = this.averaging && this.gpu.meanSampleCount > 0 ? await this.gpu.readSliceMean() : await this.gpu.readSlice();
         if (this.disposed) return;
+        const { domain, units } = this.setup;
         const ratio = new Float32Array(domain.nx * domain.nz);
         for (let k = 0; k < ratio.length; k++) {
           const speed = slice.data[4 * k + 3];
@@ -169,7 +199,7 @@ export class WindRun {
           averaged: this.averaging && this.gpu.meanSampleCount > 0,
           samples: this.gpu.meanSampleCount,
           steps: this.gpu.steps,
-          seconds: this.gpu.steps * units.dt,
+          seconds: this.gpu.steps * this.setup.units.dt,
           flowThroughs: this.gpu.steps / flowThroughSteps,
           mlups: this.mlups,
         });

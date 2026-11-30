@@ -35,6 +35,8 @@ export class WindPanel {
   private readonly speed: HTMLInputElement;
   private readonly roughness: HTMLSelectElement;
   private readonly exclude: HTMLInputElement;
+  private readonly source: HTMLSelectElement;
+  private readonly updateButton: HTMLButtonElement;
   private readonly mode: HTMLSelectElement;
   private readonly runButton: HTMLButtonElement;
   private readonly pauseButton: HTMLButtonElement;
@@ -76,6 +78,12 @@ export class WindPanel {
     this.exclude.type = 'checkbox';
     const excludeRow = el('label', 'flex items-center gap-2');
     excludeRow.append(this.exclude, el('span', '', '移除基地內現有建物（模擬空地）'));
+    this.source = el('select', CONTROL);
+    this.source.append(new Option('現況建物', 'existing'), new Option('設計方案（取代基地內現有建物）', 'design'));
+    this.updateButton = el('button', BUTTON, '更新量體（沿用流場）');
+    this.updateButton.type = 'button';
+    this.updateButton.disabled = true;
+    this.updateButton.title = '換掉建物配置但保留目前流場，只需約 1/3 個流過時間就能重新平均';
     this.mode = el('select', CONTROL);
     this.mode.append(new Option('風速比 U / U10', 'ratio'), new Option('Lawson 舒適度分級', 'comfort'));
 
@@ -96,8 +104,10 @@ export class WindPanel {
       row('風向（風從哪裡來）', this.direction),
       row('參考風速 U10（m/s，10 m 高）', this.speed),
       row('地表粗度区分（AIJ）', this.roughness),
+      row('基地內', this.source),
       excludeRow,
       buttons,
+      this.updateButton,
       row('顯示', this.mode),
       this.legend,
       this.siteStats,
@@ -108,6 +118,7 @@ export class WindPanel {
     (host ?? scene.root).append(this.root);
 
     this.runButton.addEventListener('click', () => void this.startRun());
+    this.updateButton.addEventListener('click', () => this.updateSolids());
     this.pauseButton.addEventListener('click', () => void this.togglePause());
     this.mode.addEventListener('change', () => this.redraw());
     // U10 does not change the lattice solution (fixed lattice Mach, Reynolds-independent
@@ -147,7 +158,7 @@ export class WindPanel {
         u10: this.u10,
         roughness: roughnessById(this.roughness.value),
         cellBudget: cellBudget(gpu.device),
-        ...(this.exclude.checked ? { exclude: this.scene.onSite } : {}),
+        ...this.solidOptions(),
       });
       this.run = run;
       const { domain } = run.setup;
@@ -174,11 +185,33 @@ export class WindPanel {
       this.pauseButton.disabled = false;
       this.pauseButton.textContent = '暫停';
       this.runButton.textContent = '重新計算';
+      this.updateButton.disabled = false;
     } catch (e) {
       this.status.textContent = `無法開始：${e instanceof Error ? e.message : String(e)}`;
     } finally {
       this.starting = false;
       this.runButton.disabled = false;
+    }
+  }
+
+  /** Existing buildings, empty site, or the design massing in place of the site's buildings. */
+  private solidOptions(): { exclude?: ReadonlySet<number>; extraTriangles?: Float32Array } {
+    if (this.source.value === 'design') {
+      const m = this.scene.massing;
+      if (!m || m.positions.length === 0) throw new Error('設計分頁還沒有量體');
+      return { exclude: this.scene.onSite, extraTriangles: m.positions };
+    }
+    return this.exclude.checked ? { exclude: this.scene.onSite } : {};
+  }
+
+  private updateSolids(): void {
+    if (!this.run) return;
+    try {
+      this.run.updateSolids(this.solidOptions());
+      this.renderWarnings();
+      this.status.textContent = '已更新量體，從目前流場繼續；約 1/3 個流過時間後重新平均。';
+    } catch (e) {
+      this.status.textContent = `無法更新：${e instanceof Error ? e.message : String(e)}`;
     }
   }
 

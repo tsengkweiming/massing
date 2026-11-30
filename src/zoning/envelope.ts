@@ -51,6 +51,8 @@ export interface EnvelopeResult {
   maxHeight: number;
   /** Vertices (x, y, z) per triangle in the three.js frame. */
   positions: Float32Array;
+  /** Indexed mesh in (east, north, up), to rebuild the solid (design checks). */
+  meshEN: { vertProperties: Float32Array; triVerts: Uint32Array };
   groups: GroupRemoval[];
   floors: FloorArea[];
   /** Coverage limit on any floor plate (m^2). */
@@ -166,6 +168,14 @@ export async function computeEnvelope(input: JpZoningInput, rules: LimitRule[], 
   const farArea = (siteArea * far.rate) / 100;
 
   const positions = sceneMesh(envelope);
+  const raw = envelope.getMesh();
+  const meshEN = {
+    vertProperties: new Float32Array(raw.vertProperties.length / raw.numProp * 3),
+    triVerts: Uint32Array.from(raw.triVerts),
+  };
+  for (let v = 0; v < meshEN.vertProperties.length / 3; v++) {
+    for (let c = 0; c < 3; c++) meshEN.vertProperties[3 * v + c] = raw.vertProperties[v * raw.numProp + c];
+  }
   for (const s of solids) s.delete();
   if (envelope !== prism) envelope.delete();
   prism.delete();
@@ -174,6 +184,7 @@ export async function computeEnvelope(input: JpZoningInput, rules: LimitRule[], 
     volume,
     maxHeight,
     positions,
+    meshEN,
     groups,
     floors,
     coverageArea,

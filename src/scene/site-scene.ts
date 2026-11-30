@@ -122,7 +122,20 @@ export class SiteScene {
   readonly siteRadius: number;
   private readonly disposers: (() => void)[] = [];
   /** Latest envelope from the zoning panel, read by the shadow panel. */
-  envelope: { positions: Float32Array; zoneCode: number; maxHeight: number; storeys: number } | null = null;
+  envelope: {
+    positions: Float32Array;
+    meshEN: { vertProperties: Float32Array; triVerts: Uint32Array };
+    zoneCode: number;
+    maxHeight: number;
+    storeys: number;
+    farArea: number;
+    coverageArea: number;
+    siteArea: number;
+  } | null = null;
+  /** Envelope mesh drawn by the zoning tab (so the design tab can ghost it). */
+  envelopeMesh: Mesh | null = null;
+  /** Latest design massing from the design tab (scene-frame triangles). */
+  massing: { positions: Float32Array } | null = null;
   private disposed = false;
   private pointerDown: { x: number; y: number } | null = null;
 

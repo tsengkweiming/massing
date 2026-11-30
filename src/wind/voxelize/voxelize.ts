@@ -34,6 +34,11 @@ export interface VoxelGrid {
 export interface VoxelizeOptions {
   /** Building indices to leave out (e.g. the existing buildings on the site). */
   exclude?: ReadonlySet<number>;
+  /**
+   * Extra closed solids as triangles in the scene frame (x east, y up, z south),
+   * e.g. a design massing standing on y = 0. Voxelized like LOD2 buildings.
+   */
+  extraTriangles?: Float32Array;
 }
 
 function insideRings(rings: { xz: Float32Array; hole: boolean }[], x: number, z: number): boolean {
@@ -115,6 +120,24 @@ export function voxelizeBuildings(pack: BuildingPack, domain: WindDomain, center
       }
     }
     if (!covered) lostTooLow++;
+  }
+
+  if (opts.extraTriangles && opts.extraTriangles.length >= 9) {
+    const tris = opts.extraTriangles;
+    const nt = tris.length / 9;
+    let i0 = Infinity, i1 = -Infinity, k0 = Infinity, k1 = -Infinity;
+    for (let q = 0; q < tris.length; q += 3) {
+      const [li, lk] = sceneToLattice(domain, tris[q], tris[q + 2]);
+      i0 = Math.min(i0, li); i1 = Math.max(i1, li);
+      k0 = Math.min(k0, lk); k1 = Math.max(k1, lk);
+    }
+    for (let k = Math.max(0, Math.floor(k0 - 1)); k <= Math.min(nz - 1, Math.ceil(k1 + 1)); k++) {
+      for (let i = Math.max(0, Math.floor(i0 - 1)); i <= Math.min(nx - 1, Math.ceil(i1 + 1)); i++) {
+        const [x, z] = columnCenter(domain, i, k);
+        const top = rayTop(tris, 0, nt, x, z);
+        if (Number.isFinite(top) && top > height[i + nx * k]) height[i + nx * k] = top;
+      }
+    }
   }
 
   const solid = new Uint8Array(nx * ny * nz);

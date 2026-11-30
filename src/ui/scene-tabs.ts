@@ -4,6 +4,8 @@ import type { SiteScene } from '@/scene/site-scene';
 
 export class SceneTabs {
   readonly hosts: Record<string, HTMLElement> = {};
+  /** Called whenever a tab is shown. */
+  onShow: ((id: string) => void) | null = null;
   private readonly buttons: Record<string, HTMLButtonElement> = {};
 
   constructor(scene: SiteScene, tabs: { id: string; label: string }[], initial: string) {
@@ -31,5 +33,6 @@ export class SceneTabs {
   show(id: string): void {
     for (const [k, host] of Object.entries(this.hosts)) host.hidden = k !== id;
     for (const [k, b] of Object.entries(this.buttons)) b.setAttribute('aria-pressed', String(k === id));
+    this.onShow?.(id);
   }
 }

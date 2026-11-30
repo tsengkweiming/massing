@@ -264,10 +264,11 @@ export class SiteApp {
         forceWebGL: new URLSearchParams(location.search).has('webgl'),
       });
       this.sceneView = view;
-      const [{ WindPanel }, { ZoningPanel }, { ShadowPanel }, { SceneTabs }] = await Promise.all([
+      const [{ WindPanel }, { ZoningPanel }, { ShadowPanel }, { DesignPanel }, { SceneTabs }] = await Promise.all([
         import('@/ui/wind-panel'),
         import('@/ui/zoning-panel'),
         import('@/ui/shadow-panel'),
+        import('@/ui/design-panel'),
         import('@/ui/scene-tabs'),
       ]);
       const tabs = new SceneTabs(
@@ -275,11 +276,21 @@ export class SiteApp {
         [
           { id: 'zoning', label: '法規量體' },
           { id: 'shadow', label: '日影' },
+          { id: 'design', label: '設計' },
           { id: 'wind', label: '行人風' },
         ],
         loaded.entry.country === 'JP' ? 'zoning' : 'wind',
       );
       const shadowPanel = new ShadowPanel(view, tabs.hosts['shadow']!);
+      const designHost = tabs.hosts['design']!;
+      // The design tab starts on first open so it does not hide the existing buildings before it is used.
+      let designPanel: InstanceType<typeof DesignPanel> | null = null;
+      tabs.onShow = (id) => {
+        if (id === 'design' && !designPanel) {
+          designPanel = new DesignPanel(view, designHost, shadowPanel);
+          if (import.meta.env.DEV) (window as unknown as Record<string, unknown>)['__design'] = designPanel;
+        }
+      };
       const windPanel = new WindPanel(view, tabs.hosts['wind']);
       const zoningPanel = new ZoningPanel(view, tabs.hosts['zoning']!);
       if (import.meta.env.DEV) {

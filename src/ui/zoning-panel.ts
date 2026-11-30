@@ -42,6 +42,14 @@ const GROUP_COLORS: Record<RuleGroup, number> = {
   tokyoHeight: 0x06b6d4,
 };
 
+/** Faint shell so a design massing inside the envelope stays visible. */
+export function ghostEnvelope(mesh: Mesh): void {
+  const m = mesh.material as MeshStandardMaterial;
+  m.opacity = 0.15;
+  m.depthWrite = false;
+  m.needsUpdate = true;
+}
+
 function flatGeometry(positions: Float32Array): BufferGeometry {
   const g = new BufferGeometry();
   g.setAttribute('position', new BufferAttribute(positions, 3));
@@ -337,6 +345,8 @@ export class ZoningPanel {
       mesh.renderOrder = 4;
       this.scene.scene.add(mesh);
       this.objects.push(mesh);
+      this.scene.envelopeMesh = mesh;
+      if (this.scene.massing) ghostEnvelope(mesh);
       for (const g of env.groups) {
         if (!g.positions) continue;
         const m = new Mesh(flatGeometry(g.positions), new MeshBasicMaterial({ color: GROUP_COLORS[g.group], transparent: true, opacity: 0.25, depthWrite: false, side: DoubleSide }));
@@ -346,7 +356,16 @@ export class ZoningPanel {
         this.removedMeshes.set(g.group, m);
       }
       this.scene.setOnSiteVisible(!this.hideExisting.checked);
-      this.scene.envelope = { positions: env.positions, zoneCode: input.zoneCode, maxHeight: env.maxHeight, storeys: env.floors.length };
+      this.scene.envelope = {
+        positions: env.positions,
+        meshEN: env.meshEN,
+        zoneCode: input.zoneCode,
+        maxHeight: env.maxHeight,
+        storeys: env.floors.length,
+        farArea: env.farArea,
+        coverageArea: env.coverageArea,
+        siteArea: env.siteArea,
+      };
       this.scene.root.dispatchEvent(new CustomEvent('envelope'));
       this.renderResult(env, rules.length);
     } catch (e) {

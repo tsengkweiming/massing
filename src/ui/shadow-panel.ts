@@ -109,6 +109,14 @@ export class ShadowPanel {
     }
   }
 
+  /** Current regulation settings, for the design tab's live check. */
+  settings(): { zoneCode: number; limits: { near: number; far: number }; plane: number; target: ReturnType<typeof shadowGroupFor> } | null {
+    const group = shadowGroupFor(Number(this.zone.value));
+    const limits = group?.classes[this.klass.value as ShadowClass];
+    if (!group || !limits) return null;
+    return { zoneCode: Number(this.zone.value), limits, plane: Number(this.plane.value), target: group };
+  }
+
   private renderOptions(): void {
     const g = shadowGroupFor(Number(this.zone.value));
     this.klass.replaceChildren();

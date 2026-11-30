@@ -142,3 +142,16 @@ describe('prepareWind', () => {
     expect(s.flowThroughSteps).toBeGreaterThan(s.domain.nx * 10);
   });
 });
+
+describe('design massing in the voxel grid', () => {
+  it('adds extra triangles as solid columns', async () => {
+    const { boxTris } = await import('../sun/helpers');
+    const pack = loadPack();
+    const all = new Set([...Array(pack.count).keys()]);
+    // 10 x 10 x 6 m box at x 20..30, z -50..-40 (well clear of the fixture buildings).
+    const tris = boxTris(20, 30, -50, -40, 6);
+    const g = voxelizeBuildings(pack, alignedDomain(1), [0, 0], { exclude: all, extraTriangles: tris });
+    expect(g.stats.buildings).toBe(0);
+    expect(g.stats.solidCells).toBe(10 * 10 * 6);
+  });
+});
