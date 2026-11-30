@@ -251,6 +251,7 @@ export class WindPanel {
     const mode = this.mode.value as WindDisplay;
     this.overlay.update(f.ratio, mode, this.u10);
     const { domain } = this.run.setup;
+    this.scene.results.wind = { domain, ratio: f.ratio, u10: this.u10, averaged: f.averaged, directionDeg: domain.directionDeg };
     const cells = domain.nx * domain.ny * domain.nz;
     this.status.textContent =
       `格點 ${domain.nx}×${domain.ny}×${domain.nz}（dx ${domain.dx} m，${(cells / 1e6).toFixed(2)} M 格）\n` +

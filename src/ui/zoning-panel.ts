@@ -366,6 +366,10 @@ export class ZoningPanel {
         coverageArea: env.coverageArea,
         siteArea: env.siteArea,
       };
+      this.scene.results.envelopeParts = env.groups.filter((g) => g.positions).map((g) => ({ label: g.label, positions: g.positions! }));
+      this.scene.results.roads = input.edges.flatMap((e, k) =>
+        e.kind === 'road' ? [{ a: input.ring[k], b: input.ring[(k + 1) % input.ring.length], width: e.roadWidth ?? 0 }] : [],
+      );
       this.scene.root.dispatchEvent(new CustomEvent('envelope'));
       this.renderResult(env, rules.length);
     } catch (e) {

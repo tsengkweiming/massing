@@ -190,6 +190,7 @@ export class ShadowPanel {
       const hours = gpu ? await shadowHoursGpu(gpu.device, tris, grid, suns, STEP_MINUTES / 60) : shadowHoursCpu(tris, grid, suns, STEP_MINUTES / 60);
       const ms = performance.now() - t0;
       const check = checkShadow(hours, grid, ring, limits);
+      this.scene.results.shadow = { grid, hours, over: check.over, band: check.band };
       this.clear();
       await this.draw(grid, hours, check);
       this.renderResult(check, group.target, isShadowTarget(group, subjectHeight, storeys), subjectHeight, { from, to, ms, gpu: !!gpu, points: grid.nx * grid.nz, spacing, tris: tris.length / 9 });

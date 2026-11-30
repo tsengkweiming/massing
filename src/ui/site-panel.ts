@@ -271,12 +271,14 @@ export class SiteApp {
         import('@/ui/design-panel'),
         import('@/ui/scene-tabs'),
       ]);
+      const { ExportPanel } = await import('@/ui/export-panel');
       const tabs = new SceneTabs(
         view,
         [
           { id: 'zoning', label: '法規量體' },
           { id: 'shadow', label: '日影' },
           { id: 'design', label: '設計' },
+          { id: 'export', label: '匯出' },
           { id: 'wind', label: '行人風' },
         ],
         loaded.entry.country === 'JP' ? 'zoning' : 'wind',
@@ -285,7 +287,10 @@ export class SiteApp {
       const designHost = tabs.hosts['design']!;
       // The design tab starts on first open so it does not hide the existing buildings before it is used.
       let designPanel: InstanceType<typeof DesignPanel> | null = null;
+      const exportPanel = new ExportPanel(view, tabs.hosts['export']!);
+      if (import.meta.env.DEV) (window as unknown as Record<string, unknown>)['__export'] = exportPanel;
       tabs.onShow = (id) => {
+        if (id === 'export') exportPanel.renderSummary();
         if (id === 'design' && !designPanel) {
           designPanel = new DesignPanel(view, designHost, shadowPanel);
           if (import.meta.env.DEV) (window as unknown as Record<string, unknown>)['__design'] = designPanel;

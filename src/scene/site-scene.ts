@@ -32,6 +32,8 @@ import {
 import { WebGPURenderer } from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { LoadedPack } from '@/data/plateau/pack-cache';
+import type { PlaneGrid } from '@/sun/shadow-hours';
+import type { WindDomain } from '@/wind/voxelize/domain';
 import type { LonLat } from '@/map/geometry';
 import { SOURCE_LOD2, buildBuildingGeometry, extrusionOf } from './building-geometry';
 import { buildingsOnSite, ringToPackLocal } from './site-frame';
@@ -136,6 +138,16 @@ export class SiteScene {
   envelopeMesh: Mesh | null = null;
   /** Latest design massing from the design tab (scene-frame triangles). */
   massing: { positions: Float32Array } | null = null;
+  /**
+   * Latest results of the other tabs, read by the export tab. Scene-frame
+   * geometry; grids in the frames their modules define.
+   */
+  results: {
+    envelopeParts?: { label: string; positions: Float32Array }[];
+    roads?: { a: [number, number]; b: [number, number]; width: number }[];
+    shadow?: { grid: PlaneGrid; hours: Float32Array; over: Uint8Array; band: Uint8Array };
+    wind?: { domain: WindDomain; ratio: Float32Array; u10: number; averaged: boolean; directionDeg: number };
+  } = {};
   private disposed = false;
   private pointerDown: { x: number; y: number } | null = null;
 

@@ -194,6 +194,9 @@ importers:
       proj4:
         specifier: ^2
         version: 2.23.0
+      rhino3dm:
+        specifier: ^8.35.0
+        version: 8.35.0
       three:
         specifier: ^0.182
         version: 0.182.0
@@ -1623,6 +1626,9 @@ packages:
 
   resolve-protobuf-schema@2.1.0:
     resolution: {integrity: sha512-kI5ffTiZWmJaS/huM8wZfEMer1eRd7oJQhDuxeCLe3t7N7mX3z94CN0xPxBQxFYQTSNz9T0i+v6inKqSdK8xrQ==}
+
+  rhino3dm@8.35.0:
+    resolution: {integrity: sha512-YcMDgOT7m132Zd/Nw1AAMFkrtpx2SD30V7Mq3P7jfab6ItURXCOdS8dHe+bMGiNQPRJuYEX+Nvos6c9T1xJ6tA==}
 
   rollup@4.69.0:
     resolution: {integrity: sha512-EPuUg13X8CVxepomdqiQd4jepJXcXIoAqt3dJhJKzZwr6mI0MmWaK69GytKERYd/p719ZSTeMgDuQkixdyka3w==}
@@ -3065,6 +3071,8 @@ snapshots:
   resolve-protobuf-schema@2.1.0:
     dependencies:
       protocol-buffers-schema: 3.6.1
+
+  rhino3dm@8.35.0: {}
 
   rollup@4.69.0:
     dependencies:

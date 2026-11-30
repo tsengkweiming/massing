@@ -51,10 +51,16 @@ function dataDir(): Plugin {
 export default defineConfig({
   plugins: [tailwindcss(), dataDir()],
   resolve: {
-    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+    alias: [
+      { find: '@', replacement: fileURLToPath(new URL('./src', import.meta.url)) },
+      // rhino3dm's default entry is a CommonJS/UMD build with Node-only code
+      // (require("ws")); the browser uses its ES module build. Vitest (Node)
+      // keeps the default entry, which works there.
+      ...(process.env.VITEST ? [] : [{ find: /^rhino3dm$/, replacement: 'rhino3dm/rhino3dm.module.js' }]),
+    ],
   },
   // manifold-3d ships an Emscripten WASM loader; pre-bundling breaks its wasm lookup.
-  optimizeDeps: { exclude: ['manifold-3d'] },
+  optimizeDeps: { exclude: ['manifold-3d', 'rhino3dm'] },
   build: {
     target: 'es2022',
     rollupOptions: {
