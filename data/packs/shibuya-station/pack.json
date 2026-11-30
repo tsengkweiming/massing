@@ -1,0 +1,65 @@
+{
+  "format": "massing-building-pack",
+  "formatVersion": 1,
+  "id": "shibuya-station",
+  "name": "渋谷駅 500 m（PLATEAU 2025）",
+  "country": "JP",
+  "createdAt": "2026-11-30T12:31:02+00:00",
+  "crs": "EPSG:6677",
+  "jgdZone": 9,
+  "origin": {
+    "lon": 139.7016,
+    "lat": 35.658,
+    "easting": -11927.445073105113,
+    "northing": -37935.10770312504,
+    "elevation": 20.5
+  },
+  "bbox": [
+    139.6958183,
+    35.6532423,
+    139.7074852,
+    35.6630744
+  ],
+  "radius": 500.0,
+  "source": {
+    "name": "Project PLATEAU",
+    "cityCode": "13113",
+    "cityName": "渋谷区",
+    "year": 2025,
+    "spec": "5.0",
+    "files": [
+      "53393585_bldg_6697_op.gml",
+      "53393586_bldg_6697_op.gml",
+      "53393595_bldg_6697_op.gml",
+      "53393596_bldg_6697_op.gml"
+    ]
+  },
+  "license": "CC BY 4.0 相容（PLATEAU Policy）；出典：国土交通省 Project PLATEAU",
+  "usageLabels": {
+    "401": "業務施設",
+    "402": "商業施設",
+    "403": "宿泊施設",
+    "411": "住宅",
+    "412": "共同住宅",
+    "413": "店舗等併用住宅",
+    "415": "作業所併用住宅",
+    "421": "官公庁施設",
+    "422": "文教厚生施設",
+    "431": "運輸倉庫施設",
+    "454": "その他",
+    "461": "不明"
+  },
+  "stats": {
+    "buildings": 1488,
+    "rings": 1501,
+    "vertices": 10930,
+    "lod2Buildings": 1427,
+    "triangles": 126454,
+    "missingMeasuredHeight": 47,
+    "missingStoreys": 255,
+    "missingYear": 1488,
+    "missingBase": 0,
+    "skippedNoGeometry": 0,
+    "duplicateIds": 0
+  }
+}

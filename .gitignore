@@ -3,9 +3,9 @@ dist
 .vite
 *.log
 .DS_Store
-# preprocessed data tiles: large files live outside git (see CLAUDE.md)
-data/*
-!data/.gitkeep
+# Raw downloads (hundreds of MB) stay out of git. Converted packs are a few MB
+# each and go in, so the static site works (CLAUDE.md: > 50 MB stays out).
+data/raw/
 scripts/**/__pycache__
 scripts/**/.venv
 .env*

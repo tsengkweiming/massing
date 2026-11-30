@@ -101,6 +101,8 @@ export class ZoningPanel {
   private removedMeshes = new Map<RuleGroup, Mesh>();
   private edgeLines: Line[] = [];
   private busy = false;
+  /** Resolves once the zone at the site centre has been read (or failed). */
+  readonly ready: Promise<void>;
 
   constructor(scene: SiteScene, host: HTMLElement) {
     this.scene = scene;
@@ -182,7 +184,17 @@ export class ZoningPanel {
     this.runButton.addEventListener('click', () => void this.generate());
     this.hideExisting.addEventListener('change', () => scene.setOnSiteVisible(!this.hideExisting.checked || this.objects.length === 0));
     scene.onDispose(() => this.clear());
-    void this.loadZone();
+    this.ready = this.loadZone();
+  }
+
+  /** Mark road edges and build the envelope (used by the demo site). */
+  async applyPreset(preset: { roads: { edge: number; width: number; setback?: number }[] }): Promise<void> {
+    await this.ready;
+    for (const r of preset.roads) {
+      if (r.edge < this.edges.length) this.edges[r.edge] = { kind: 'road', roadWidth: r.width, setback: r.setback ?? 0 };
+    }
+    this.renderEdges();
+    await this.generate();
   }
 
   private async loadZone(): Promise<void> {
@@ -326,7 +338,7 @@ export class ZoningPanel {
     this.removedMeshes.clear();
   }
 
-  private async generate(): Promise<void> {
+  async generate(): Promise<void> {
     if (this.busy) return;
     this.busy = true;
     this.runButton.disabled = true;

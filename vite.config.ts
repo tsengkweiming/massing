@@ -49,6 +49,8 @@ function dataDir(): Plugin {
 }
 
 export default defineConfig({
+  // GitHub Pages serves the site under /<repo>/ (set by .github/workflows/pages.yml).
+  base: process.env.BASE_PATH ?? '/',
   plugins: [tailwindcss(), dataDir()],
   resolve: {
     alias: [

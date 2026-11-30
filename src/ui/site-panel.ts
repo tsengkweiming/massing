@@ -17,6 +17,7 @@ import { type SearchResult, searchPlaces } from '@/map/search';
 import { type Site, type Tool, siteStore } from '@/map/store';
 import { createSiteFrame } from '@/data/crs';
 import { getPack, packForPoint } from '@/data/plateau/pack-cache';
+import { DEMO_SITES, type DemoSite, demoById } from '@/ui/demo-sites';
 import {
   type CoveragePack,
   type CoverageManifest,
@@ -92,6 +93,8 @@ export class SiteApp {
   /** Open 3D view, if any. Typed loosely so the three.js chunk loads only on demand. */
   private sceneView: { dispose(): void; backend: string; onSiteCount: number } | null = null;
   private sceneOpening = false;
+  /** Demo preset to apply once the 3D view is open. */
+  private pendingDemo: DemoSite | null = null;
   private manifest: CoverageManifest | null = null;
   private manifestError: string | null = null;
 
@@ -192,6 +195,16 @@ export class SiteApp {
     this.previewBox = el('div', 'flex flex-col gap-1.5 text-xs text-neutral-400');
     dataSection.append(this.dataBox, this.previewBox);
 
+    // Demo sites
+    const demo = el('section', SECTION);
+    demo.append(el('h2', HEADING, '示範基地'));
+    for (const d of DEMO_SITES) {
+      const b = el('button', 'rounded bg-teal-800 px-2.5 py-1.5 text-left text-sm text-white hover:bg-teal-700', d.label);
+      b.type = 'button';
+      b.addEventListener('click', () => this.loadDemo(d));
+      demo.append(b, el('p', 'text-xs text-neutral-500', d.note));
+    }
+
     // Footer
     const footer = el('div', 'mt-auto flex flex-col gap-1 text-xs text-neutral-500');
     footer.append(el('p', '', '地名搜尋：Photon（komoot），OpenStreetMap 資料，ODbL。'));
@@ -206,7 +219,7 @@ export class SiteApp {
     }
     footer.append(links);
 
-    aside.append(header, search, tools, siteSection, dataSection, footer);
+    aside.append(header, demo, search, tools, siteSection, dataSection, footer);
 
     this.map = createBaseMap(mapBox);
     this.draw = new DrawController(this.map);
@@ -241,7 +254,34 @@ export class SiteApp {
       .catch((err: unknown) => {
         this.manifestError = err instanceof Error ? err.message : String(err);
       })
-      .finally(() => this.renderSite());
+      .finally(() => {
+        this.renderSite();
+        const d = demoById(new URLSearchParams(location.search).get('demo'));
+        if (d) this.loadDemo(d);
+      });
+  }
+
+  /** Draw a demo site, open the 3D view and build its envelope. */
+  private loadDemo(d: DemoSite): void {
+    siteStore.getState().setTool('none');
+    const site: Site = { kind: 'rect', ring: d.ring, name: d.label };
+    siteStore.getState().setSite(site);
+    const b = bboxOf(d.ring);
+    this.map.fitBounds(
+      [
+        [b[0], b[1]],
+        [b[2], b[3]],
+      ],
+      { padding: 120, maxZoom: 18, duration: 0 },
+    );
+    const s = summarizeSite(site);
+    const entry = this.manifest ? packForPoint(this.manifest.packs, s.center[0], s.center[1]) : null;
+    if (!entry) {
+      siteStore.getState().setHint('示範基地的資料包不在這個部署裡');
+      return;
+    }
+    this.pendingDemo = d;
+    void this.openScene(site, entry);
   }
 
   dispose(): void {
@@ -298,6 +338,11 @@ export class SiteApp {
       };
       const windPanel = new WindPanel(view, tabs.hosts['wind']);
       const zoningPanel = new ZoningPanel(view, tabs.hosts['zoning']!);
+      if (this.pendingDemo) {
+        const demo = this.pendingDemo;
+        this.pendingDemo = null;
+        void zoningPanel.applyPreset({ roads: demo.roads });
+      }
       if (import.meta.env.DEV) {
         (window as unknown as Record<string, unknown>)['__zoning'] = zoningPanel;
         (window as unknown as Record<string, unknown>)['__shadow'] = shadowPanel;

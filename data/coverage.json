@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "packs": [
+    {
+      "id": "nishihara",
+      "name": "渋谷区西原 500 m（PLATEAU 2025）",
+      "country": "JP",
+      "bbox": [
+        139.6735094,
+        35.6683921,
+        139.6852921,
+        35.6785718
+      ],
+      "path": "packs/nishihara/",
+      "layers": {
+        "buildings": {
+          "source": "PLATEAU 2025 LOD1（2889 棟）",
+          "license": "出典：国土交通省 Project PLATEAU（CC BY 4.0）",
+          "note": "無建築年、391 棟樓層數不明"
+        },
+        "zoning": {
+          "source": "PLATEAU 都市計画決定情報（用途地域 33、高度地区 20、防火 3）",
+          "license": "出典：国土交通省 Project PLATEAU（CC BY 4.0）",
+          "note": "斜線型高度地区的種別不在資料內，需手動選擇"
+        }
+      },
+      "zoningFile": "zoning.geojson"
+    },
+    {
+      "id": "shibuya-station",
+      "name": "渋谷駅 500 m（PLATEAU 2025）",
+      "country": "JP",
+      "bbox": [
+        139.6958183,
+        35.6532423,
+        139.7074852,
+        35.6630744
+      ],
+      "path": "packs/shibuya-station/",
+      "layers": {
+        "buildings": {
+          "source": "PLATEAU 2025 LOD1+LOD2（1488 棟）",
+          "license": "出典：国土交通省 Project PLATEAU（CC BY 4.0）",
+          "note": "無建築年、255 棟樓層數不明"
+        }
+      }
+    }
+  ]
+}

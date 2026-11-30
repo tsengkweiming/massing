@@ -1,0 +1,66 @@
+{
+  "format": "massing-building-pack",
+  "formatVersion": 1,
+  "id": "nishihara",
+  "name": "渋谷区西原 500 m（PLATEAU 2025）",
+  "country": "JP",
+  "createdAt": "2026-11-30T12:34:36+00:00",
+  "crs": "EPSG:6677",
+  "jgdZone": 9,
+  "origin": {
+    "lon": 139.6793,
+    "lat": 35.6736,
+    "easting": -13943.828015203622,
+    "northing": -36201.47956614446,
+    "elevation": 38.74
+  },
+  "bbox": [
+    139.6735094,
+    35.6683921,
+    139.6852921,
+    35.6785718
+  ],
+  "radius": 500.0,
+  "source": {
+    "name": "Project PLATEAU",
+    "cityCode": "13113",
+    "cityName": "渋谷区",
+    "year": 2025,
+    "spec": "5.0",
+    "files": [
+      "53394503_bldg_6697_op.gml",
+      "53394504_bldg_6697_op.gml",
+      "53394513_bldg_6697_op.gml",
+      "53394514_bldg_6697_op.gml"
+    ]
+  },
+  "license": "CC BY 4.0 相容（PLATEAU Policy）；出典：国土交通省 Project PLATEAU",
+  "usageLabels": {
+    "401": "業務施設",
+    "402": "商業施設",
+    "403": "宿泊施設",
+    "411": "住宅",
+    "412": "共同住宅",
+    "413": "店舗等併用住宅",
+    "415": "作業所併用住宅",
+    "421": "官公庁施設",
+    "422": "文教厚生施設",
+    "431": "運輸倉庫施設",
+    "452": "供給処理施設",
+    "454": "その他",
+    "461": "不明"
+  },
+  "stats": {
+    "buildings": 2889,
+    "rings": 2910,
+    "vertices": 21910,
+    "lod2Buildings": 0,
+    "triangles": 0,
+    "missingMeasuredHeight": 33,
+    "missingStoreys": 391,
+    "missingYear": 2889,
+    "missingBase": 0,
+    "skippedNoGeometry": 0,
+    "duplicateIds": 0
+  }
+}
