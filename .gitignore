@@ -9,3 +9,7 @@ data/*
 scripts/**/__pycache__
 scripts/**/.venv
 .env*
+
+# local-only project notes
+CLAUDE.md
+todo.md
