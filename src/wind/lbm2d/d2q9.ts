@@ -197,7 +197,7 @@ export class D2Q9 {
   step(): void {
     this.collide();
     this.stream();
-    if (this.inlet) this.applyInletOutlet();
+    this.applyBoundaries();
     this.stepCount++;
   }
 
@@ -347,7 +347,7 @@ export class D2Q9 {
    * Equilibrium boundaries are first-order accurate at the boundary, which is
    * acceptable for an inflow far upstream of the geometry of interest.
    */
-  private applyInletOutlet(): void {
+  applyBoundaries(): void {
     const { nx, ny, f, cellType } = this;
     const inlet = this.inlet;
     if (!inlet) return;
