@@ -44,6 +44,8 @@ export interface BuildingGeometryOptions {
   onSite?: ReadonlySet<number>;
   /** Use LOD2 triangles when available (default true). */
   preferLod2?: boolean;
+  /** Building indices to leave out entirely (e.g. hidden to show a massing). */
+  exclude?: ReadonlySet<number>;
 }
 
 export interface BuildingGeometryResult {
@@ -218,6 +220,10 @@ export function buildBuildingGeometry(pack: BuildingPack, opts: BuildingGeometry
 
   for (let i = 0; i < pack.count; i++) {
     buildingTriangleStart[i] = stats.triangles;
+    if (opts.exclude?.has(i)) {
+      source[i] = SOURCE_SKIPPED;
+      continue;
+    }
     const onSite = opts.onSite?.has(i) ?? false;
     const hasLod2 = pack.trng[i + 1] > pack.trng[i];
     let n = 0;

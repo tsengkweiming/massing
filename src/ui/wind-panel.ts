@@ -48,9 +48,12 @@ export class WindPanel {
   private siteMask: Uint8Array | null = null;
   private starting = false;
 
-  constructor(scene: SiteScene) {
+  /** `host`: container to render into (the scene tab panel); defaults to a floating panel. */
+  constructor(scene: SiteScene, host?: HTMLElement) {
     this.scene = scene;
-    this.root = el('div', 'absolute right-3 top-16 w-72 max-h-[calc(100%-5rem)] overflow-y-auto rounded bg-neutral-900/90 p-3 text-xs text-neutral-200 flex flex-col gap-2');
+    this.root = host
+      ? el('div', 'flex flex-col gap-2 text-xs text-neutral-200')
+      : el('div', 'absolute right-3 top-16 w-72 max-h-[calc(100%-5rem)] overflow-y-auto rounded bg-neutral-900/90 p-3 text-xs text-neutral-200 flex flex-col gap-2');
     this.root.append(el('p', 'text-sm font-semibold text-neutral-100', '行人風（1.5 m）'));
 
     const row = (label: string, control: HTMLElement) => {
@@ -102,7 +105,7 @@ export class WindPanel {
       this.warnings,
       el('p', 'text-neutral-500', '單一風向、時間平均的行人高度風速比。Lawson 分級是「參考風一直以 U10 吹」時的類別，不是年頻率評估。地形攤平，建物以 LOD1／LOD2 為準。'),
     );
-    scene.root.append(this.root);
+    (host ?? scene.root).append(this.root);
 
     this.runButton.addEventListener('click', () => void this.startRun());
     this.pauseButton.addEventListener('click', () => void this.togglePause());

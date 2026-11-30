@@ -106,10 +106,10 @@ export class SiteScene {
   readonly scene = new Scene();
   private readonly camera: PerspectiveCamera;
   private readonly controls: OrbitControls;
-  private readonly buildingsMesh: Mesh;
-  private readonly triangleBuilding: Uint32Array;
-  private readonly buildingTriangleStart: Uint32Array;
-  private readonly source: Uint8Array;
+  private buildingsMesh: Mesh;
+  private triangleBuilding: Uint32Array;
+  private buildingTriangleStart: Uint32Array;
+  private source: Uint8Array;
   private highlight: Mesh | null = null;
   private readonly compass: HTMLElement;
   private readonly info: HTMLElement;
@@ -374,6 +374,17 @@ export class SiteScene {
     this.info.append(dl);
     if (b.guessedHeight) this.info.append(el('p', 'mt-1 text-amber-300', '高度不明，以 3 m 顯示'));
     if (this.onSite.has(b.index)) this.info.append(el('p', 'mt-1 text-orange-300', '在基地範圍內'));
+  }
+
+  /** Show or hide the existing buildings on the site (to see a massing in their place). */
+  setOnSiteVisible(visible: boolean): void {
+    const built = buildBuildingGeometry(this.loaded.pack, { onSite: this.onSite, ...(visible ? {} : { exclude: this.onSite }) });
+    this.select(null);
+    this.buildingsMesh.geometry.dispose();
+    this.buildingsMesh.geometry = built.geometry;
+    this.triangleBuilding = built.triangleBuilding;
+    this.buildingTriangleStart = built.buildingTriangleStart;
+    this.source = built.source;
   }
 
   /** World position of the orbit target, for tests and debugging. */

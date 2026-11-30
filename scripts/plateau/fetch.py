@@ -27,6 +27,12 @@ from meshcode import meshes_covering
 CATALOG = "https://api.plateau.reearth.io/datacatalog/citygml/{city}"
 USER_AGENT = "massing-preprocess/0.1"
 
+# Codelists each layer needs to label its codes.
+LAYER_CODELISTS = {
+    "bldg": ["Building_usage.xml"],
+    "urf": ["Common_districtsAndZonesType.xml", "FirePreventionDistrict_usage.xml"],
+}
+
 
 def _get(url: str, attempts: int = 3) -> bytes:
     """GET with gzip; retries transient network errors (the CDN sometimes drops connections)."""
@@ -63,6 +69,13 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--radius", type=float, default=500)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--dry-run", action="store_true", help="list files and sizes, download nothing")
+    ap.add_argument(
+        "--layers",
+        nargs="+",
+        default=["bldg"],
+        choices=sorted(LAYER_CODELISTS),
+        help="PLATEAU layers: bldg (3rd-order meshes), urf (都市計画決定情報, 2nd-order meshes)",
+    )
     args = ap.parse_args(argv)
     # Windows consoles default to a legacy code page; city names are Japanese.
     for stream in (sys.stdout, sys.stderr):
@@ -74,16 +87,20 @@ def main(argv: list[str] | None = None) -> int:
     if not cities:
         raise SystemExit(f"no CityGML in the catalog for {args.city}")
     city = max(cities, key=lambda c: c.get("year", 0))
-    wanted = set(meshes_covering(*site_bbox(args.center[0], args.center[1], args.radius)))
-    files = [f for f in city["files"].get("bldg", []) if f["code"] in wanted]
-    missing = sorted(wanted - {f["code"] for f in files})
-
-    total = sum(f.get("fileSize", 0) for f in files)
-    print(f"{city['cityName']} {city['year']} (spec {city['spec']}): {len(files)} bldg files, {total / 1e6:.1f} MB uncompressed")
-    for f in files:
-        print(f"  {f['code']}  {f.get('fileSize', 0) / 1e6:6.1f} MB  {f.get('features', '?')} bldgs  lod2={f.get('lod2', '?')}")
-    if missing:
-        print(f"  meshes without building data: {', '.join(missing)}")
+    wanted3 = set(meshes_covering(*site_bbox(args.center[0], args.center[1], args.radius)))
+    wanted = {"bldg": wanted3, "urf": {c[:6] for c in wanted3}}
+    files = []
+    for layer in args.layers:
+        layer_files = [dict(f, layer=layer) for f in city["files"].get(layer, []) if f["code"] in wanted[layer]]
+        files.extend(layer_files)
+        total = sum(f.get("fileSize", 0) for f in layer_files)
+        print(f"{city['cityName']} {city['year']} (spec {city['spec']}): {len(layer_files)} {layer} files, {total / 1e6:.1f} MB uncompressed")
+        for f in layer_files:
+            extra = f"  {f.get('features', '?')} bldgs  lod2={f.get('lod2', '?')}" if layer == "bldg" else ""
+            print(f"  {f['code']}  {f.get('fileSize', 0) / 1e6:6.1f} MB{extra}")
+        missing = sorted(wanted[layer] - {f["code"] for f in layer_files})
+        if missing:
+            print(f"  meshes without {layer} data: {', '.join(missing)}")
     if args.dry_run:
         return 0
 
@@ -93,7 +110,8 @@ def main(argv: list[str] | None = None) -> int:
     if previous and (previous.get("cityCode"), previous.get("year")) != (city["cityCode"], city["year"]):
         raise SystemExit(f"{args.out} holds {previous.get('cityCode')} {previous.get('year')}; use another --out")
     # One directory is a cache of mesh files for one city/year; several sites share it.
-    known = {f["code"]: f for f in previous.get("files", [])}
+    # Keyed by layer and mesh code (bldg codes have 8 digits, urf 6, but be explicit).
+    known = {f"{f.get('layer', 'bldg')}:{f['code']}": f for f in previous.get("files", [])}
     sites = previous.get("sites", [])
 
     def save() -> None:
@@ -113,25 +131,29 @@ def main(argv: list[str] | None = None) -> int:
     for f in files:
         dest = args.out / f["url"].rsplit("/", 1)[-1]
         # The catalog's fileSize is approximate, so compare with the size we wrote last time.
-        prev = known.get(f["code"])
+        key = f"{f['layer']}:{f['code']}"
+        prev = known.get(key)
         if dest.exists() and prev and prev.get("bytes") == dest.stat().st_size:
             print(f"skip {dest.name} (already downloaded)")
             continue
         print(f"get  {dest.name}", file=sys.stderr)
         data = _get(f["url"])
         dest.write_bytes(data)
-        known[f["code"]] = {"code": f["code"], "url": f["url"], "bytes": len(data)}
+        known[key] = {"layer": f["layer"], "code": f["code"], "url": f["url"], "bytes": len(data)}
         save()
     codelists = args.out / "codelists"
     codelists.mkdir(exist_ok=True)
-    (codelists / "Building_usage.xml").write_bytes(_get(f"{base}/codelists/Building_usage.xml"))
+    for layer in args.layers:
+        for name in LAYER_CODELISTS[layer]:
+            (codelists / name).write_bytes(_get(f"{base}/codelists/{name}"))
 
     sites = [s for s in sites if s.get("center") != args.center]
-    sites.append({"center": args.center, "radius": args.radius, "meshes": sorted(f["code"] for f in files)})
+    sites.append({"center": args.center, "radius": args.radius, "meshes": sorted({f["code"] for f in files if f["layer"] == "bldg"}), "layers": args.layers})
     save()
     print(f"wrote {source_path}")
     # Paths for convert.py, so a site converts only its own meshes.
-    print("files: " + " ".join(str(args.out / f["url"].rsplit("/", 1)[-1]) for f in files))
+    for layer in args.layers:
+        print(f"{layer} files: " + " ".join(str(args.out / f["url"].rsplit("/", 1)[-1]) for f in files if f["layer"] == layer))
     return 0
 
 

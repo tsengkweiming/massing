@@ -53,6 +53,8 @@ export default defineConfig({
   resolve: {
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
+  // manifold-3d ships an Emscripten WASM loader; pre-bundling breaks its wasm lookup.
+  optimizeDeps: { exclude: ['manifold-3d'] },
   build: {
     target: 'es2022',
     rollupOptions: {
