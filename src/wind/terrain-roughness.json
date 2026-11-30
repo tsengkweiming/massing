@@ -1,0 +1,11 @@
+{
+  "_source": "日本建築学会『建築物荷重指針・同解説』(2015) 地表面粗度区分。power-law exponent alpha, Zb (m, profile constant below), ZG (m, gradient height).",
+  "_verify": "TODO(verify): values typed from memory of the AIJ table, not checked against the original. Confirm before quoting in the portfolio; listed in todo.md 開放問題.",
+  "categories": [
+    { "id": "I", "label": "海面・湖面など障害物がほとんどない平坦地", "alpha": 0.10, "zb": 3, "zg": 250 },
+    { "id": "II", "label": "田園地帯・樹木や低層建物が散在", "alpha": 0.15, "zb": 5, "zg": 350 },
+    { "id": "III", "label": "樹木・低層建物が多数存在、または中層建物が散在", "alpha": 0.20, "zb": 10, "zg": 450 },
+    { "id": "IV", "label": "中層建物が主となる市街地", "alpha": 0.27, "zb": 20, "zg": 550 },
+    { "id": "V", "label": "高層建物が密集する市街地", "alpha": 0.35, "zb": 30, "zg": 650 }
+  ]
+}

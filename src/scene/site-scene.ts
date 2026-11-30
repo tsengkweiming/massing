@@ -103,7 +103,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, te
 export class SiteScene {
   readonly root: HTMLElement;
   private readonly renderer: WebGPURenderer;
-  private readonly scene = new Scene();
+  readonly scene = new Scene();
   private readonly camera: PerspectiveCamera;
   private readonly controls: OrbitControls;
   private readonly buildingsMesh: Mesh;
@@ -114,8 +114,13 @@ export class SiteScene {
   private readonly compass: HTMLElement;
   private readonly info: HTMLElement;
   private readonly resizeObserver: ResizeObserver;
-  private readonly loaded: LoadedPack;
-  private readonly onSite: Set<number>;
+  readonly loaded: LoadedPack;
+  readonly onSite: Set<number>;
+  /** Site ring, centre and radius in the pack frame. */
+  readonly siteLocal: [number, number][];
+  readonly siteCenter: [number, number];
+  readonly siteRadius: number;
+  private readonly disposers: (() => void)[] = [];
   private disposed = false;
   private pointerDown: { x: number; y: number } | null = null;
 
@@ -197,6 +202,9 @@ export class SiteScene {
       cz += z / siteLocal.length;
     }
     for (const [x, z] of siteLocal) r = Math.max(r, Math.hypot(x - cx, z - cz));
+    this.siteLocal = siteLocal;
+    this.siteCenter = [cx, cz];
+    this.siteRadius = r;
     r = Math.max(r, 60);
 
     // Camera south of the site looking north, so north is up the screen at start.
@@ -373,9 +381,15 @@ export class SiteScene {
     return this.controls.target.clone();
   }
 
+  /** Run `fn` when the scene is disposed (panels, simulations). */
+  onDispose(fn: () => void): void {
+    this.disposers.push(fn);
+  }
+
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    for (const fn of this.disposers.splice(0)) fn();
     this.renderer.setAnimationLoop(null);
     this.resizeObserver.disconnect();
     this.renderer.domElement.removeEventListener('pointerdown', this.onPointerDown);

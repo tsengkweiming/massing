@@ -10,6 +10,9 @@
 | 2026-11-30 | D2Q9 CPU reference | 160×60 | 同上 | 13 | 展開平衡態、內部格點 streaming 快速路徑 |
 | 2026-11-30 | D2Q9 WebGPU（`shaders/d2q9.wgsl`，collide / stream / boundary 三個 pass，SoA f32） | 1024×512 | 圓柱繞流, tau 0.52, 2000 步, 無讀回 | 225 | Intel Arc（xe-lpg）內顯；內建瀏覽器的 `powerPreference: high-performance` 沒切到 RTX 4080，待在獨立 Chrome 實測 |
 | 2026-11-30 | D2Q9 WebGPU demo 頁 | 320×120 | 每批讀回 macro 欄位到 canvas | 280（前景）／68（背景分頁） | 小網格，受讀回與分頁節流限制；正式版要直接在 GPU 上畫 |
+| 2026-11-30 | D3Q19 CPU reference（TypeScript，SoA，正則化 + LES） | 32×12×12 | 地面方塊 + 開放入出口，700 步 | 約 0.3 | 只當參考實作；內部格點 streaming 快速路徑後測試從 31 s 降到 10 s |
+| 2026-11-30 | D3Q19 WebGPU（`shaders/d3q19.wgsl`，collide / stream / boundary 分開，SoA f32） | 256×64×256 | 正則化 + Smagorinsky，都市邊界，200 步，無讀回 | 106 | Intel Arc 內顯，瀏覽器面板隱藏中；RTX 4080 待測 |
+| 2026-11-30 | D3Q19 WebGPU 西原基地 | 262×34×242（dx 2 m） | 北風，每 0.5 s 讀回 1.5 m 截面 | 91～93 | 同上 |
 
 ## 驗證紀錄
 
@@ -31,6 +34,20 @@
 | GPU Poiseuille vs 解析解（30720 步，相對 L2） | 8.3e-4 | 1e-2 |
 
 差異全部是 f32（GPU）對 f64 中間運算（CPU，存成 f32）的捨入；streaming 是純搬資料所以完全一致。
+
+## D3Q19 GPU vs CPU 比對（`?verify` 頁，2026-11-30，Intel Arc）
+
+| 檢查 | 誤差 | 容許 |
+|---|---|---|
+| collide：BGK + Guo force（21×13×11 含方塊） | 1.8e-7 | 1e-6 |
+| collide：正則化 + Smagorinsky，τ₀ = 0.50003 | 8.9e-8 | 1e-6 |
+| stream：週期 | 0 | 0 |
+| stream：無滑移 + 自由滑移 | 0 | 0 |
+| stream：開放 x、地面、自由滑移頂與側面 | 0 | 0 |
+| boundary：入流剖面／壓力出口 | 8.9e-8 | 1e-6 |
+| 200 步完整模擬，都市邊界 + LES | 6.0e-7 | 2e-4 |
+| 1.5 m 截面插值速度 | 8.4e-9 | 1e-6 |
+| GPU 平面 Poiseuille vs 解析解（正則化 + Guo，9720 步，相對 L2） | 9.4e-4 | 1e-2 |
 
 ## 已知限制
 

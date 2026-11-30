@@ -368,11 +368,5 @@ export class D2Q9Gpu {
   }
 }
 
-/** Request a WebGPU device, preferring the discrete GPU. Returns null when unavailable. */
-export async function requestGpuDevice(): Promise<{ device: GPUDevice; adapter: GPUAdapter } | null> {
-  if (typeof navigator === 'undefined' || !navigator.gpu) return null;
-  const adapter = await navigator.gpu.requestAdapter({ powerPreference: 'high-performance' });
-  if (!adapter) return null;
-  const device = await adapter.requestDevice({ label: 'massing' });
-  return { device, adapter };
-}
+/** Re-exported for older imports; the shared device lives in wind/gpu-device.ts. */
+export { requestGpuDevice } from '@/wind/gpu-device';

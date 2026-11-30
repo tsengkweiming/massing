@@ -256,14 +256,20 @@ export class SiteApp {
     try {
       const [{ SiteScene }, loaded] = await Promise.all([import('@/scene/site-scene'), getPack(entry)]);
       if (siteStore.getState().site !== site) return; // site changed while loading
-      this.sceneView = await SiteScene.create(this.mapBox, {
+      const view = await SiteScene.create(this.mapBox, {
         loaded,
         siteRing: site.ring,
         onClose: () => this.closeScene(),
         // `?webgl` forces the WebGL2 fallback, to test it on WebGPU machines.
         forceWebGL: new URLSearchParams(location.search).has('webgl'),
       });
-      if (import.meta.env.DEV) (window as unknown as Record<string, unknown>)['__scene'] = this.sceneView;
+      this.sceneView = view;
+      const { WindPanel } = await import('@/ui/wind-panel');
+      const windPanel = new WindPanel(view);
+      if (import.meta.env.DEV) {
+        (window as unknown as Record<string, unknown>)['__scene'] = this.sceneView;
+        (window as unknown as Record<string, unknown>)['__wind'] = windPanel;
+      }
     } catch (err) {
       siteStore.getState().setHint(`3D 檢視開啟失敗：${err instanceof Error ? err.message : String(err)}`);
     } finally {
