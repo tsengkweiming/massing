@@ -8,6 +8,7 @@
 import { requestGpuDevice } from '@/wind/gpu-device';
 import { type BenchmarkResult, type VerifyResult, benchmarkD2Q9Gpu, verifyD2Q9Gpu } from '@/wind/lbm2d/gpu-verify';
 import { benchmarkD3Q19Gpu, verifyD3Q19Gpu } from '@/wind/lbm3d/gpu-verify3d';
+import { verifyShadowGpu } from '@/sun/shadow-verify';
 
 declare global {
   interface Window {
@@ -105,6 +106,9 @@ export async function runGpuVerifyPage(root: HTMLElement): Promise<void> {
     const r3 = await verifyD3Q19Gpu(gpu.device);
     state.results.push(...r3);
     addRows(r3);
+    const rs = await verifyShadowGpu(gpu.device);
+    state.results.push(...rs);
+    addRows(rs);
 
     const allPass = state.results.every((r) => r.pass);
     summary.textContent = allPass

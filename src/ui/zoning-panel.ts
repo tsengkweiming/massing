@@ -346,6 +346,8 @@ export class ZoningPanel {
         this.removedMeshes.set(g.group, m);
       }
       this.scene.setOnSiteVisible(!this.hideExisting.checked);
+      this.scene.envelope = { positions: env.positions, zoneCode: input.zoneCode, maxHeight: env.maxHeight, storeys: env.floors.length };
+      this.scene.root.dispatchEvent(new CustomEvent('envelope'));
       this.renderResult(env, rules.length);
     } catch (e) {
       this.result.replaceChildren(el('p', 'text-rose-400', `量體計算失敗：${e instanceof Error ? e.message : String(e)}`));

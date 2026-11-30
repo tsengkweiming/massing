@@ -264,15 +264,28 @@ export class SiteApp {
         forceWebGL: new URLSearchParams(location.search).has('webgl'),
       });
       this.sceneView = view;
-      const [{ WindPanel }, { ZoningPanel }, { SceneTabs }] = await Promise.all([
+      const [{ WindPanel }, { ZoningPanel }, { ShadowPanel }, { SceneTabs }] = await Promise.all([
         import('@/ui/wind-panel'),
         import('@/ui/zoning-panel'),
+        import('@/ui/shadow-panel'),
         import('@/ui/scene-tabs'),
       ]);
-      const tabs = new SceneTabs(view, [{ id: 'zoning', label: '法規量體' }, { id: 'wind', label: '行人風' }], loaded.entry.country === 'JP' ? 'zoning' : 'wind');
+      const tabs = new SceneTabs(
+        view,
+        [
+          { id: 'zoning', label: '法規量體' },
+          { id: 'shadow', label: '日影' },
+          { id: 'wind', label: '行人風' },
+        ],
+        loaded.entry.country === 'JP' ? 'zoning' : 'wind',
+      );
+      const shadowPanel = new ShadowPanel(view, tabs.hosts['shadow']!);
       const windPanel = new WindPanel(view, tabs.hosts['wind']);
       const zoningPanel = new ZoningPanel(view, tabs.hosts['zoning']!);
-      if (import.meta.env.DEV) (window as unknown as Record<string, unknown>)['__zoning'] = zoningPanel;
+      if (import.meta.env.DEV) {
+        (window as unknown as Record<string, unknown>)['__zoning'] = zoningPanel;
+        (window as unknown as Record<string, unknown>)['__shadow'] = shadowPanel;
+      }
       if (import.meta.env.DEV) {
         (window as unknown as Record<string, unknown>)['__scene'] = this.sceneView;
         (window as unknown as Record<string, unknown>)['__wind'] = windPanel;

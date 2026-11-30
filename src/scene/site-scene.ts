@@ -121,6 +121,8 @@ export class SiteScene {
   readonly siteCenter: [number, number];
   readonly siteRadius: number;
   private readonly disposers: (() => void)[] = [];
+  /** Latest envelope from the zoning panel, read by the shadow panel. */
+  envelope: { positions: Float32Array; zoneCode: number; maxHeight: number; storeys: number } | null = null;
   private disposed = false;
   private pointerDown: { x: number; y: number } | null = null;
 
@@ -385,6 +387,17 @@ export class SiteScene {
     this.triangleBuilding = built.triangleBuilding;
     this.buildingTriangleStart = built.buildingTriangleStart;
     this.source = built.source;
+  }
+
+  /** Triangles (scene frame) of the given buildings only. */
+  trianglesOf(indices: ReadonlySet<number>): Float32Array {
+    const { pack } = this.loaded;
+    const exclude = new Set<number>();
+    for (let i = 0; i < pack.count; i++) if (!indices.has(i)) exclude.add(i);
+    const g = buildBuildingGeometry(pack, { exclude });
+    const pos = g.geometry.getAttribute('position').array as Float32Array;
+    g.geometry.dispose();
+    return pos;
   }
 
   /** World position of the orbit target, for tests and debugging. */

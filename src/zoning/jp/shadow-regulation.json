@@ -1,0 +1,31 @@
+{
+  "_law": "建築基準法 第56条の2・別表第4（日影による中高層の建築物の高さの制限）。冬至日の真太陽時 8 時～16 時（北海道 9 時～15 時）、敷地境界線からの水平距離 5 m を超え 10 m 以内の範囲と 10 m を超える範囲で日影時間の上限が異なる。",
+  "_verify": "TODO(legal-review): どの号（(一)(二)(三)）と測定面の高さを適用するかは地方公共団体の条例で指定する。PLATEAU urf には含まれないので利用者が選ぶ。",
+  "groups": {
+    "lowRise": {
+      "zones": [1, 2, 8],
+      "target": "軒の高さが 7 m を超える建築物、または地階を除く階数が 3 以上の建築物",
+      "targetEaveHeight": 7,
+      "targetStoreys": 3,
+      "measureHeights": [1.5],
+      "classes": { "1": { "near": 3, "far": 2 }, "2": { "near": 4, "far": 2.5 }, "3": { "near": 5, "far": 3 } }
+    },
+    "midRise": {
+      "zones": [3, 4],
+      "target": "高さが 10 m を超える建築物",
+      "targetHeight": 10,
+      "measureHeights": [4, 6.5],
+      "classes": { "1": { "near": 3, "far": 2 }, "2": { "near": 4, "far": 2.5 }, "3": { "near": 5, "far": 3 } }
+    },
+    "residentialMixed": {
+      "zones": [5, 6, 7, 9, 11],
+      "target": "高さが 10 m を超える建築物",
+      "targetHeight": 10,
+      "measureHeights": [4, 6.5],
+      "classes": { "1": { "near": 4, "far": 2.5 }, "2": { "near": 5, "far": 3 } }
+    }
+  },
+  "notApplicable": [10, 12, 13],
+  "distances": { "near": 5, "far": 10 },
+  "hours": { "default": [8, 16], "hokkaido": [9, 15] }
+}
