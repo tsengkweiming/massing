@@ -13,9 +13,12 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import http.client
 import json
 import math
 import sys
+import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -25,13 +28,25 @@ CATALOG = "https://api.plateau.reearth.io/datacatalog/citygml/{city}"
 USER_AGENT = "massing-preprocess/0.1"
 
 
-def _get(url: str) -> bytes:
+def _get(url: str, attempts: int = 3) -> bytes:
+    """GET with gzip; retries transient network errors (the CDN sometimes drops connections)."""
     req = urllib.request.Request(url, headers={"Accept-Encoding": "gzip", "User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=300) as res:
-        data = res.read()
-        if res.headers.get("Content-Encoding") == "gzip":
-            data = gzip.decompress(data)
-        return data
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as res:
+                data = res.read()
+                if res.headers.get("Content-Encoding") == "gzip":
+                    data = gzip.decompress(data)
+                return data
+        except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError) as err:
+            if isinstance(err, urllib.error.HTTPError) and err.code < 500:
+                raise
+            if attempt == attempts:
+                raise
+            wait = 2**attempt
+            print(f"  retry {attempt}/{attempts - 1} in {wait}s: {err}", file=sys.stderr)
+            time.sleep(wait)
+    raise AssertionError("unreachable")
 
 
 def site_bbox(lon: float, lat: float, radius_m: float) -> tuple[float, float, float, float]:
@@ -73,30 +88,50 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     args.out.mkdir(parents=True, exist_ok=True)
+    source_path = args.out / "source.json"
+    previous = json.loads(source_path.read_text(encoding="utf-8")) if source_path.exists() else {}
+    if previous and (previous.get("cityCode"), previous.get("year")) != (city["cityCode"], city["year"]):
+        raise SystemExit(f"{args.out} holds {previous.get('cityCode')} {previous.get('year')}; use another --out")
+    # One directory is a cache of mesh files for one city/year; several sites share it.
+    known = {f["code"]: f for f in previous.get("files", [])}
+    sites = previous.get("sites", [])
+
+    def save() -> None:
+        # Written after every file so an interrupted run resumes without re-downloading.
+        source = {
+            "cityCode": city["cityCode"],
+            "cityName": city["cityName"],
+            "year": city["year"],
+            "spec": city["spec"],
+            "catalog": CATALOG.format(city=args.city),
+            "sites": sites,
+            "files": [known[c] for c in sorted(known)],
+        }
+        source_path.write_text(json.dumps(source, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+
     base = city["url"].removesuffix(".zip")
     for f in files:
         dest = args.out / f["url"].rsplit("/", 1)[-1]
-        if dest.exists() and dest.stat().st_size == f.get("fileSize"):
+        # The catalog's fileSize is approximate, so compare with the size we wrote last time.
+        prev = known.get(f["code"])
+        if dest.exists() and prev and prev.get("bytes") == dest.stat().st_size:
             print(f"skip {dest.name} (already downloaded)")
             continue
         print(f"get  {dest.name}", file=sys.stderr)
-        dest.write_bytes(_get(f["url"]))
+        data = _get(f["url"])
+        dest.write_bytes(data)
+        known[f["code"]] = {"code": f["code"], "url": f["url"], "bytes": len(data)}
+        save()
     codelists = args.out / "codelists"
     codelists.mkdir(exist_ok=True)
     (codelists / "Building_usage.xml").write_bytes(_get(f"{base}/codelists/Building_usage.xml"))
 
-    source = {
-        "cityCode": city["cityCode"],
-        "cityName": city["cityName"],
-        "year": city["year"],
-        "spec": city["spec"],
-        "catalog": CATALOG.format(city=args.city),
-        "center": args.center,
-        "radius": args.radius,
-        "files": [{"code": f["code"], "url": f["url"], "fileSize": f.get("fileSize")} for f in files],
-    }
-    (args.out / "source.json").write_text(json.dumps(source, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote {args.out / 'source.json'}")
+    sites = [s for s in sites if s.get("center") != args.center]
+    sites.append({"center": args.center, "radius": args.radius, "meshes": sorted(f["code"] for f in files)})
+    save()
+    print(f"wrote {source_path}")
+    # Paths for convert.py, so a site converts only its own meshes.
+    print("files: " + " ".join(str(args.out / f["url"].rsplit("/", 1)[-1]) for f in files))
     return 0
 
 
