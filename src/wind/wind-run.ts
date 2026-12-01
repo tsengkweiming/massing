@@ -46,6 +46,10 @@ export interface WindFrame {
   seconds: number;
   /** Simulated time in flow-through times of the domain. */
   flowThroughs: number;
+  /** Progress of the current warm-up (0..1); 1 once averaging. */
+  warmup: number;
+  /** True when the warm-up follows a solids update rather than a cold start. */
+  resumed: boolean;
   mlups: number;
 }
 
@@ -84,6 +88,7 @@ export class WindRun {
   private readonly center: [number, number];
   /** Averaging starts once the step count passes this. */
   private warmupUntil: number;
+  private warmupFrom = 0;
   private readonly gpu: D3Q19Gpu;
   private readonly device: GPUDevice;
   private running = false;
@@ -117,6 +122,7 @@ export class WindRun {
     this.setup = { ...this.setup, voxels };
     this.gpu.setCellTypes(voxels.solid);
     this.averaging = false;
+    this.warmupFrom = this.gpu.steps;
     this.warmupUntil = this.gpu.steps + Math.ceil(this.setup.flowThroughSteps / 3);
     this.gpu.resetMean();
   }
@@ -201,6 +207,8 @@ export class WindRun {
           steps: this.gpu.steps,
           seconds: this.gpu.steps * this.setup.units.dt,
           flowThroughs: this.gpu.steps / flowThroughSteps,
+          warmup: this.averaging ? 1 : Math.min(1, (this.gpu.steps - this.warmupFrom) / Math.max(1, this.warmupUntil - this.warmupFrom)),
+          resumed: this.warmupFrom > 0,
           mlups: this.mlups,
         });
       }

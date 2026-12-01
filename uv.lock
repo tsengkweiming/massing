@@ -248,6 +248,7 @@ dependencies = [
     { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pyproj", version = "3.7.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "pyproj", version = "3.8.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pyshp" },
 ]
 
 [package.dev-dependencies]
@@ -261,6 +262,7 @@ requires-dist = [
     { name = "mapbox-earcut", specifier = ">=1.0" },
     { name = "numpy", specifier = ">=2" },
     { name = "pyproj", specifier = ">=3.6" },
+    { name = "pyshp", specifier = ">=3.1.10" },
 ]
 
 [package.metadata.requires-dev]
@@ -585,6 +587,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/ed/7a/faad58c948947b217fcf06f80d308fff27bab5730ad6c9cd4c35bcf8bc90/pyproj-3.8.0-cp315-cp315t-win32.whl", hash = "sha256:0ff22ad49d1f59e18a57384926aabcb0ee8bbe9213e5abe375fd18b1b6ace194", size = 6471511, upload-time = "2026-09-05T20:05:04.113Z" },
     { url = "https://files.pythonhosted.org/packages/cf/a8/5ed4f4042031e13a0fede12e81af1e4143102221c373f966a24f38b0d284/pyproj-3.8.0-cp315-cp315t-win_amd64.whl", hash = "sha256:d5a408b215ef98c9ae19e58ec512360b8ad9b25f8792138f983a58d159ac7157", size = 6940114, upload-time = "2026-09-05T20:05:05.737Z" },
     { url = "https://files.pythonhosted.org/packages/12/14/9c291ad92b565629cf4eacee72cbc8071ca8d93c9d719b47f304b1b2ea76/pyproj-3.8.0-cp315-cp315t-win_arm64.whl", hash = "sha256:bbf8a786ebfa9a904802dfde0e95e1325df8efbb573a19686c1937499a8f04e8", size = 6843958, upload-time = "2026-09-05T20:05:07.527Z" },
+]
+
+[[package]]
+name = "pyshp"
+version = "3.1.10"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/aa/4c/ee6552ce615fc849f745e8e33ea23d4a30503da9543995c9bdd4d2b3f8d9/pyshp-3.1.10.tar.gz", hash = "sha256:a324900894c06310c6af9b67591ab1b24a809459dc2d507637a42d8338c26781", size = 2273705, upload-time = "2026-11-29T18:47:31.336Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/04/62/cf659f3ceb23b552dc2b67233d88ca922d741a34b99ef6e0830896304774/pyshp-3.1.10-py3-none-any.whl", hash = "sha256:9c769d7db75ef2115778b0313c7c13002794ff7bc22791301ed0ebb264f7830a", size = 76681, upload-time = "2026-11-29T18:47:30.313Z" },
 ]
 
 [[package]]

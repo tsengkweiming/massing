@@ -256,7 +256,7 @@ export class WindPanel {
     this.status.textContent =
       `格點 ${domain.nx}×${domain.ny}×${domain.nz}（dx ${domain.dx} m，${(cells / 1e6).toFixed(2)} M 格）\n` +
       `${f.mlups.toFixed(0)} MLUPS・${f.steps.toLocaleString('en-US')} 步・模擬 ${f.seconds.toFixed(0)} s\n` +
-      `${f.averaged ? `時間平均中：${f.samples} 個樣本` : `暖機中：${(f.flowThroughs * 100).toFixed(0)}% 流過時間，顯示瞬時值`}`;
+      `${f.averaged ? `時間平均中：${f.samples} 個樣本` : `${f.resumed ? '量體更新後重新暖機' : '暖機中'}：${(f.warmup * 100).toFixed(0)}%，顯示瞬時值`}`;
     const mask = this.siteMask;
     const s = summarizeRatios(f.ratio, this.u10, mask ? (k) => mask[k] === 1 : undefined);
     this.siteStats.replaceChildren(el('p', 'text-neutral-400', `基地內（${s.count} 格）：平均風速比 ${s.meanRatio.toFixed(2)}，95% ${s.p95Ratio.toFixed(2)}`));
