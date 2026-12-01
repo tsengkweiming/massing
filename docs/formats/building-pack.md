@@ -62,6 +62,7 @@ little-endian), `u32 byteOffset` (from file start), `u32 byteLength`, `u32 count
 | `TSRF` | u8 | T | surface type: 0 other, 1 roof, 2 wall, 3 ground |
 | `GIDO` | u32 | N+1 | byte range of each `gml:id` in `GIDB` |
 | `GIDB` | u8 | bytes | UTF-8 concatenated `gml:id` strings |
+| `HSRC` | u8 | N | optional: source of `HGT1` — 0 geometry or survey, 1 storeys × storey height, 2 default guess. Absent means all 0 |
 
 PLATEAU sentinels (`storeysAboveGround = 9999`, `measuredHeight = -9999`) are
 converted to missing values by the writer.

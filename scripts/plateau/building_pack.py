@@ -75,6 +75,14 @@ class PackBuilding:
     #: LOD2 triangles (t, 3, 3) local xyz and their surface types.
     triangles: np.ndarray = field(default_factory=lambda: np.zeros((0, 3, 3)))
     surfaces: np.ndarray = field(default_factory=lambda: np.zeros(0, dtype=np.uint8))
+    #: Where height_lod1 came from (HSRC section): 0 geometry or survey,
+    #: 1 storeys x storey height, 2 a default guess (no data at all).
+    height_source: int = 0
+
+
+HEIGHT_FROM_GEOMETRY = 0
+HEIGHT_FROM_STOREYS = 1
+HEIGHT_GUESSED = 2
 
 
 def signed_area_en(ring_xz: np.ndarray) -> float:
@@ -253,6 +261,10 @@ def write_pack(path: str | Path, buildings: Iterable[PackBuilding], frame: Frame
         ("GIDO", np.asarray(gido, dtype="<u4").tobytes(), n + 1),
         ("GIDB", bytes(gidb), len(gidb)),
     ]
+    # Optional section, written only when some height is not from geometry,
+    # so packs without estimates (PLATEAU) stay byte-identical.
+    if any(b.height_source for b in blist):
+        sections.append(("HSRC", np.asarray([b.height_source for b in blist], dtype=np.uint8).tobytes(), n))
 
     table_bytes = SECTION_ENTRY_BYTES * len(sections)
     offset = HEADER_BYTES + table_bytes
@@ -297,7 +309,7 @@ def read_pack(path: str | Path) -> dict:
     dtypes = {
         "BRNG": "<u4", "RVTX": "<u4", "RTYP": "u1", "FXZ ": "<f4", "BASE": "<f4", "HGT1": "<f4",
         "HMEA": "<f4", "STOR": "<i2", "STBG": "<i2", "USAG": "<u2", "YEAR": "<i2", "TRNG": "<u4",
-        "TPOS": "<f4", "TSRF": "u1", "GIDO": "<u4", "GIDB": "u1",
+        "TPOS": "<f4", "TSRF": "u1", "GIDO": "<u4", "GIDB": "u1", "HSRC": "u1",
     }  # fmt: skip
     sections = {}
     for k in range(s):
