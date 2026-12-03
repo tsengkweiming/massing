@@ -16,14 +16,8 @@
       "name": "pages-preview",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
-        "exec",
-        "vite",
-        "preview",
-        "--base",
-        "/massing/",
-        "--port",
-        "4173",
-        "--strictPort"
+        "run",
+        "preview:pages"
       ],
       "port": 4173
     }
