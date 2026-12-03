@@ -208,7 +208,20 @@ def test_committed_fixture_pack_is_current(pack):
     out, _p, _meta = pack
     committed = FIXTURE / "pack" / "buildings.bin"
     assert committed.exists(), "run: uv run python scripts/plateau/tests/make_fixture.py"
-    assert committed.read_bytes() == (out / "buildings.bin").read_bytes()
+    # Not byte-exact: PROJ / numpy builds differ across platforms in the last
+    # float bits (CI on Linux gave 3.25e-8 m where Windows gives 3.18e-8 m).
+    # Structure and integer sections must match exactly, floats to 0.01 mm.
+    want, got = read_pack(committed), read_pack(out / "buildings.bin")
+    assert (want["version"], want["count"], want["epsg"], want["ids"]) == (got["version"], got["count"], got["epsg"], got["ids"])
+    np.testing.assert_allclose(want["origin"], got["origin"], rtol=0, atol=1e-6)
+    assert want["sections"].keys() == got["sections"].keys()
+    for name, a in want["sections"].items():
+        b = got["sections"][name]
+        assert a.shape == b.shape, name
+        if a.dtype.kind == "f":
+            np.testing.assert_allclose(a, b, rtol=0, atol=1e-5, equal_nan=True, err_msg=name)
+        else:
+            assert np.array_equal(a, b), name
 
 
 def test_coverage_registration(tmp_path):
