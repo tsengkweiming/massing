@@ -48,6 +48,8 @@ export interface BuildingPack {
   /** LOD2 triangle vertices (x, y, z) x 3 per triangle. */
   tpos: Float32Array;
   tsrf: Uint8Array;
+  /** Source of heightLod1: 0 geometry or survey, 1 storeys x storey height, 2 default guess (optional HSRC section, zeros if absent). */
+  heightSource: Uint8Array;
   /** gml:id of building i. */
   id(i: number): string;
 }
@@ -137,6 +139,7 @@ export function parseBuildingPack(buffer: ArrayBuffer): BuildingPack {
     trng,
     tpos: get('TPOS', Float32Array, 9 * triangles),
     tsrf: get('TSRF', Uint8Array, triangles),
+    heightSource: sections.has('HSRC') ? get('HSRC', Uint8Array, count) : new Uint8Array(count),
     id(i: number): string {
       let s = idCache[i];
       if (s === undefined) {

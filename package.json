@@ -16,8 +16,10 @@
     "test:py": "uv run pytest -q"
   },
   "dependencies": {
+    "@mapbox/vector-tile": "^3.0.0",
     "manifold-3d": "^3.5.5",
     "maplibre-gl": "^5",
+    "pbf": "^5.2.1",
     "proj4": "^2",
     "rhino3dm": "^8.35.0",
     "three": "^0.182",

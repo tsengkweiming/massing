@@ -382,11 +382,13 @@ export class SiteScene {
       this.info.append(el('p', 'font-semibold text-neutral-100', meta.name ?? entry.name));
       if (stats) {
         this.info.append(
-          el('p', '', `LOD2 ${stats.lod2.toLocaleString('en-US')} 棟、LOD1 ${stats.lod1.toLocaleString('en-US')} 棟${stats.guessedHeight ? `（${stats.guessedHeight} 棟高度不明，以 3 m 顯示，黃色）` : ''}`),
+          el('p', '', `LOD2 ${stats.lod2.toLocaleString('en-US')} 棟、LOD1 ${stats.lod1.toLocaleString('en-US')} 棟${stats.guessedHeight ? `（${stats.guessedHeight} 棟高度為推估值，黃色）` : ''}`),
         );
       }
       this.info.append(el('p', '', `基地內現有建物 ${this.onSite.size} 棟（橘色）。點選建物看屬性。`));
-      this.info.append(el('p', 'mt-1 text-neutral-500', '出典：国土交通省 Project PLATEAU'));
+      this.info.append(el('p', 'mt-1 text-neutral-500', meta.license ?? '出典：国土交通省 Project PLATEAU'));
+      const note = entry.layers.buildings?.note;
+      if (note) this.info.append(el('p', 'text-neutral-500', note));
       return;
     }
     const fmt = (h: number) => (Number.isFinite(h) ? `${h.toFixed(1)} m` : '不明');
@@ -399,7 +401,7 @@ export class SiteScene {
     row('地上階數', b.storeys >= 0 ? String(b.storeys) : '不明');
     row('gml:id', b.gmlId);
     this.info.append(dl);
-    if (b.guessedHeight) this.info.append(el('p', 'mt-1 text-amber-300', '高度不明，以 3 m 顯示'));
+    if (b.guessedHeight) this.info.append(el('p', 'mt-1 text-amber-300', '高度為推估值（資料沒有高度）'));
     if (this.onSite.has(b.index)) this.info.append(el('p', 'mt-1 text-orange-300', '在基地範圍內'));
   }
 

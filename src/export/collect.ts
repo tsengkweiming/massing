@@ -162,7 +162,7 @@ export function collectExportModel(scene: SiteScene, opts: CollectOptions): Expo
     crs: pack.crs,
     origin: { ...pack.origin },
     offset,
-    attribution: '出典：国土交通省 Project PLATEAU（CC BY 4.0）。法規解讀未經建築師校對。',
+    attribution: `${scene.loaded.meta.license ?? '出典：国土交通省 Project PLATEAU（CC BY 4.0）'}。法規解讀未經建築師校對。`,
     createdAt: new Date().toISOString(),
     layers: layers.filter((l) => l.meshes.length || l.polylines.length),
     tables,

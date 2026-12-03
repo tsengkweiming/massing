@@ -33,7 +33,8 @@ export interface LayerSource {
 export interface CoveragePack {
   id: string;
   name: string;
-  country: Country;
+  /** null outside Japan and Taiwan (global layer only). */
+  country: Country | null;
   /** [minLon, minLat, maxLon, maxLat] */
   bbox: [number, number, number, number];
   layers: Partial<Record<LayerKey, LayerSource>>;

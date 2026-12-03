@@ -289,12 +289,17 @@ export class SiteApp {
     this.map.remove();
   }
 
-  private async openScene(site: Site, entry: CoveragePack): Promise<void> {
+  /** Open the 3D view on a preprocessed pack, or on the global OSM layer when `entry` is null. */
+  private async openScene(site: Site, entry: CoveragePack | null): Promise<void> {
     if (this.sceneView || this.sceneOpening) return;
     this.sceneOpening = true;
     this.renderSite();
     try {
-      const [{ SiteScene }, loaded] = await Promise.all([import('@/scene/site-scene'), getPack(entry)]);
+      const center = summarizeSite(site).center;
+      const [{ SiteScene }, loaded] = await Promise.all([
+        import('@/scene/site-scene'),
+        entry ? getPack(entry) : import('@/data/global/global-site').then((m) => m.loadGlobalSite(center[0], center[1])),
+      ]);
       if (siteStore.getState().site !== site) return; // site changed while loading
       const view = await SiteScene.create(this.mapBox, {
         loaded,
@@ -521,11 +526,10 @@ export class SiteApp {
     const entry = this.manifest ? packForPoint(this.manifest.packs, s.center[0], s.center[1]) : null;
     const view3d = el('button', BUTTON, this.sceneView ? '3D 檢視中' : '3D 檢視');
     view3d.type = 'button';
-    view3d.disabled = !entry || this.sceneOpening || this.sceneView !== null;
-    view3d.title = entry ? `以 ${entry.name} 顯示` : '基地中心不在任何建物資料包範圍內';
-    view3d.addEventListener('click', () => {
-      if (entry) void this.openScene(site, entry);
-    });
+    view3d.disabled = this.sceneOpening || this.sceneView !== null;
+    if (!entry && !this.sceneView) view3d.textContent = this.sceneOpening ? '讀取 OSM 建物…' : '3D 檢視（OSM）';
+    view3d.title = entry ? `以 ${entry.name} 顯示` : '這裡沒有預處理資料包，改用 OpenStreetMap 建物（全球通用層，高度多為推估）';
+    view3d.addEventListener('click', () => void this.openScene(site, entry));
     actions.append(view3d);
     this.siteBox.append(actions);
 

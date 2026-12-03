@@ -201,6 +201,10 @@ export class ZoningPanel {
     const { entry, pack } = this.scene.loaded;
     const [cx, cz] = this.scene.siteCenter;
     const [lon, lat] = packLocalToLonLat(pack, cx, cz);
+    if (entry.country !== 'JP') {
+      this.sourceNote.textContent = '基地不在日本：目前只實作日本法規（台灣在 todo 第 4 章），以下是日本法規的試算，請手動輸入參數。';
+      return;
+    }
     const url = entry.layers.zoning ? packFileUrl(entry, 'zoning.geojson') : null;
     if (!url) {
       this.sourceNote.textContent = '此資料包沒有用途地域資料，請手動輸入參數。';

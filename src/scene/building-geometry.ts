@@ -146,6 +146,7 @@ export function extrusionOf(pack: BuildingPack, i: number): { base: number; heig
     height = FALLBACK_HEIGHT_M;
     guessed = true;
   }
+  if (pack.heightSource[i] === 2) guessed = true;
   return { base, height, guessed };
 }
 
