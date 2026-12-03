@@ -104,8 +104,8 @@ def convert(inputs: list[Path], pack_dir: Path, codelists: Path) -> dict:
     fc = {
         "type": "FeatureCollection",
         "name": "zoning",
-        "source": "Project PLATEAU 都市計画決定情報 (urf)",
-        "license": "出典：国土交通省 Project PLATEAU（CC BY 4.0）",
+        "source": "Project PLATEAU city planning data (urf)",
+        "license": "Source: MLIT Project PLATEAU (CC BY 4.0)",
         "files": [p.name for p in inputs],
         "features": features,
     }
@@ -120,9 +120,9 @@ def register(coverage: Path, pack_id: str, counts: dict) -> None:
     for p in m.get("packs", []):
         if p.get("id") == pack_id:
             p.setdefault("layers", {})["zoning"] = {
-                "source": f"PLATEAU 都市計画決定情報（用途地域 {counts['use']}、高度地区 {counts['height']}、防火 {counts['fire']}）",
-                "license": "出典：国土交通省 Project PLATEAU（CC BY 4.0）",
-                "note": "斜線型高度地区的種別不在資料內，需手動選擇",
+                "source": f"PLATEAU city planning data ({counts['use']} use districts, {counts['height']} height control districts, {counts['fire']} fire districts)",
+                "license": "Source: MLIT Project PLATEAU (CC BY 4.0)",
+                "note": "The class of slant-plane height control districts is not in the data; choose it manually",
             }
             p["zoningFile"] = "zoning.geojson"
     coverage.write_text(json.dumps(m, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")

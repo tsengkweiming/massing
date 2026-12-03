@@ -54,12 +54,12 @@ export interface JpZoningInput {
 export type RuleGroup = 'absolute' | 'heightDistrict' | 'road' | 'adjacent' | 'north' | 'tokyoHeight';
 
 export const GROUP_LABELS: Record<RuleGroup, string> = {
-  absolute: '絶対高さ',
-  heightDistrict: '高度地区（絶対高さ型）',
-  road: '道路斜線',
-  adjacent: '隣地斜線',
-  north: '北側斜線',
-  tokyoHeight: '高度地区（斜線型）',
+  absolute: 'Absolute height limit', // 絶対高さ
+  heightDistrict: 'Height control district (absolute type)', // 高度地区（絶対高さ型）
+  road: 'Road setback plane', // 道路斜線
+  adjacent: 'Adjacent-lot setback plane', // 隣地斜線
+  north: 'North-side setback plane', // 北側斜線
+  tokyoHeight: 'Height control district (slant-plane type)', // 高度地区（斜線型）
 };
 
 export interface LimitRule {
@@ -87,7 +87,7 @@ interface ZoneRules {
 
 export function zoneInfo(code: number): { name: string; category: ZoneCategory; rules: ZoneRules } {
   const z = (table.zones as Record<string, { name: string; category: string }>)[String(code)];
-  if (!z) throw new Error(`用途地域コード ${code} は対象外（1–13）`);
+  if (!z) throw new Error(`Use district code ${code} is not supported (1-13)`);
   const category = z.category as ZoneCategory;
   return { name: z.name, category, rules: (table.rules as Record<string, ZoneRules>)[category] };
 }
@@ -175,7 +175,7 @@ export function jpRules(input: JpZoningInput): LimitRule[] {
     out.push({
       id: 'absolute',
       group: 'absolute',
-      label: `絶対高さ ${H} m`,
+      label: `Absolute height limit ${H} m`,
       law: R.absoluteHeight.law,
       heightAt: () => H,
       build: (M, box) => halfSpace(M, box, [0, 0, -1], -H),
@@ -188,8 +188,8 @@ export function jpRules(input: JpZoningInput): LimitRule[] {
     out.push({
       id: 'heightDistrict',
       group: 'heightDistrict',
-      label: `高度地区 最高限度 ${H} m`,
-      law: '法58条（高度地区）',
+      label: `Height control district, max ${H} m`,
+      law: 'BSA Art. 58 (height control district)', // 法58条（高度地区）
       heightAt: () => H,
       build: (M, box) => halfSpace(M, box, [0, 0, -1], -H),
     });
@@ -211,8 +211,8 @@ export function jpRules(input: JpZoningInput): LimitRule[] {
       out.push({
         id: `road-${k}`,
         group: 'road',
-        label: `道路斜線 邊${k + 1}（幅員 ${W} m${s ? `、後退 ${s} m` : ''}、適用距離 ${L} m）`,
-        law: roadLaw + (s ? '・法56条2項' : ''),
+        label: `Road setback plane, edge ${k + 1} (road width ${W} m${s ? `, setback ${s} m` : ''}, application distance ${L} m)`,
+        law: roadLaw + (s ? ', BSA Art. 56(2)' : ''), // 法56条2項
         heightAt: (p) => {
           const d = dot(f.n, p) - f.na;
           if (d < s) return 0; // setback strip must stay empty to use the relaxation
@@ -241,7 +241,7 @@ export function jpRules(input: JpZoningInput): LimitRule[] {
       out.push({
         id: `adjacent-${k}`,
         group: 'adjacent',
-        label: `隣地斜線 邊${k + 1}（${rise} m + ${slope}）`,
+        label: `Adjacent-lot setback plane, edge ${k + 1} (${rise} m + ${slope})`,
         law: adjacentLaw,
         heightAt: (p) => rise + slope * (dot(f.n, p) - f.na),
         build: (M, box) => belowPlane(M, box, [slope * f.n[0], slope * f.n[1]], rise - slope * f.na),
@@ -276,7 +276,7 @@ export function jpRules(input: JpZoningInput): LimitRule[] {
       out.push({
         id: `${id}-${k}`,
         group,
-        label: `${label} 邊${k + 1}${W ? `（道路 ${W} m）` : ''}`,
+        label: `${label}, edge ${k + 1}${W ? ` (road ${W} m)` : ''}`,
         law,
         heightAt: (p) => {
           if (p[0] < x0 || p[0] > x1) return Infinity;
@@ -300,13 +300,13 @@ export function jpRules(input: JpZoningInput): LimitRule[] {
 
   // 法56条1項3号: 北側斜線。中高層住居専用地域は日影規制の対象区域なら適用しない。
   if (R.north && !(R.north.exemptWithShadowRegulation && input.shadowRegulation)) {
-    northRule('north', 'north', `北側斜線（${R.north.rise} m + ${R.north.slope}）`, R.north.law, [{ rise: R.north.rise, slope: R.north.slope, from: 0 }]);
+    northRule('north', 'north', `North-side setback plane (${R.north.rise} m + ${R.north.slope})`, R.north.law, [{ rise: R.north.rise, slope: R.north.slope, from: 0 }]);
   }
 
   // 法58条: 東京都の斜線型高度地区（種別はデータに無いので利用者が選ぶ）。
   if (input.tokyoHeightDistrict) {
     const hd = (table.tokyoHeightDistricts as unknown as Record<string, { name: string; segments: { rise: number; slope: number; from: number }[] }>)[input.tokyoHeightDistrict];
-    northRule('tokyoHeight', 'tokyoHeight', hd.name, '法58条・東京都高度地区', hd.segments);
+    northRule('tokyoHeight', 'tokyoHeight', hd.name, 'BSA Art. 58, Tokyo height control district', hd.segments); // 法58条・東京都高度地区
   }
 
   return out;

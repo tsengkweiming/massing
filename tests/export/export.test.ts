@@ -19,12 +19,12 @@ function model(): ExportModel {
     crs: 'EPSG:6677',
     origin: { easting: -13943.8, northing: -36201.5, lon: 139.6793, lat: 35.6736, elevation: 38.74 },
     offset: [0, 0],
-    attribution: '出典：国土交通省 Project PLATEAU',
+    attribution: 'Source: MLIT Project PLATEAU',
     createdAt: '2026-12-01T00:00:00Z',
     layers: [
-      { name: '基地', code: 'SITE', color: [232, 89, 12], meshes: [], polylines: [[[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 0, 0]]] },
-      { name: '周邊建物', code: 'CONTEXT', color: [170, 176, 186], meshes: [{ positions: cube(), name: 'bldg_A', attributes: { 'gml:id': 'bldg_A', 用途: '住宅' } }], polylines: [] },
-      { name: '日影時數', code: 'SHADOW', color: [99, 70, 180], meshes: [heat], polylines: [] },
+      { name: 'Site', code: 'SITE', color: [232, 89, 12], meshes: [], polylines: [[[0, 0, 0], [10, 0, 0], [10, 10, 0], [0, 0, 0]]] },
+      { name: 'Surrounding buildings', code: 'CONTEXT', color: [170, 176, 186], meshes: [{ positions: cube(), name: 'bldg_A', attributes: { 'gml:id': 'bldg_A', usage: 'Detached house' } }], polylines: [] },
+      { name: 'Shadow hours', code: 'SHADOW', color: [99, 70, 180], meshes: [heat], polylines: [] },
     ],
     tables: [],
   };
@@ -83,7 +83,7 @@ describe('Rhino .3dm', () => {
     const doc = rh.File3dm.fromByteArray(bytes);
     expect(doc.settings().modelUnitSystem).toBe(rh.UnitSystem.Meters);
     const names = Array.from({ length: doc.layers().count }, (_, k) => doc.layers().get(k).name);
-    expect(names).toEqual(['基地', '周邊建物', '日影時數']);
+    expect(names).toEqual(['Site', 'Surrounding buildings', 'Shadow hours']);
     expect(doc.objects().count).toBe(3);
     let found = false;
     let colours = 0;
@@ -92,7 +92,7 @@ describe('Rhino .3dm', () => {
       const att = o.attributes();
       if (att.getUserString('gml:id') === 'bldg_A') {
         found = true;
-        expect(att.getUserString('用途')).toBe('住宅');
+        expect(att.getUserString('usage')).toBe('Detached house');
         const g = o.geometry() as unknown as { faces(): { count: number }; vertices(): { count: number } };
         expect(g.faces().count).toBe(12);
         expect(g.vertices().count).toBe(8);

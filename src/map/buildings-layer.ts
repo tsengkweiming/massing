@@ -14,10 +14,11 @@ import { fromProjected } from '@/data/crs';
 import type { CoverageManifest } from '@/data/coverage';
 import { type BuildingPack, buildingRings, displayHeight } from '@/data/plateau/pack';
 import { getPack } from '@/data/plateau/pack-cache';
+import { usageLabelEn } from '@/data/plateau/usage-en';
 
 const SOURCE = 'plateau-buildings';
 const LAYER = 'plateau-buildings-3d';
-export const PLATEAU_ATTRIBUTION = '出典：<a href="https://www.mlit.go.jp/plateau/" target="_blank" rel="noopener">国土交通省 Project PLATEAU</a>';
+export const PLATEAU_ATTRIBUTION = 'Source: <a href="https://www.mlit.go.jp/plateau/" target="_blank" rel="noopener">MLIT Project PLATEAU</a>';
 
 export interface PackPreviewStats {
   packs: number;
@@ -26,7 +27,7 @@ export interface PackPreviewStats {
 }
 
 /** Convert one pack to GeoJSON with lon/lat footprints and a `height` property. */
-export function packToGeoJson(pack: BuildingPack, usageLabels: Record<string, string> = {}): FeatureCollection {
+export function packToGeoJson(pack: BuildingPack): FeatureCollection {
   const features: Feature<MultiPolygon>[] = [];
   const { easting: e0, northing: n0 } = pack.origin;
   for (let i = 0; i < pack.count; i++) {
@@ -52,7 +53,7 @@ export function packToGeoJson(pack: BuildingPack, usageLabels: Record<string, st
         gmlId: pack.id(i),
         height: Number.isFinite(h) ? h : 3,
         heightKnown: Number.isFinite(h),
-        usage: code ? (usageLabels[String(code)] ?? String(code)) : '',
+        usage: code ? usageLabelEn(code) : '',
         storeys: pack.storeysAbove[i],
       },
       geometry: { type: 'MultiPolygon', coordinates: polygons },
@@ -101,8 +102,8 @@ export class BuildingsLayer {
       if (!entry.layers.buildings || this.loadedIds.has(entry.id)) continue;
       if (!entry.path) continue;
       try {
-        const { pack, meta } = await getPack(entry);
-        const fc = packToGeoJson(pack, meta.usageLabels ?? {});
+        const { pack } = await getPack(entry);
+        const fc = packToGeoJson(pack);
         this.collection = {
           type: 'FeatureCollection',
           features: [...this.collection.features, ...fc.features],

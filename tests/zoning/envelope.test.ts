@@ -41,7 +41,7 @@ const base = { floorAreaRate: 300, buildingCoverageRate: 60 };
 
 describe('zoning tables', () => {
   it('maps PLATEAU codes to zones and categories', () => {
-    expect(zoneInfo(1)).toMatchObject({ name: '第1種低層住居専用地域', category: 'lowRise' });
+    expect(zoneInfo(1)).toMatchObject({ name: 'Category I exclusively low-rise residential zone', category: 'lowRise' });
     expect(zoneInfo(10).category).toBe('commercial');
     expect(zoneInfo(10).rules.road?.slope).toBe(1.5);
     expect(zoneInfo(3).rules.north?.rise).toBe(10);

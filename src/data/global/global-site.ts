@@ -12,7 +12,7 @@ import { OMT_LICENSE, loadGlobalBuildings } from './omt-buildings';
 /** Same radius as the preprocessed site packs (scripts/plateau/convert.py --radius). */
 export const GLOBAL_RADIUS_M = 500;
 
-export const GLOBAL_SOURCE_NAME = 'OpenStreetMap 建物（全球通用層）';
+export const GLOBAL_SOURCE_NAME = 'OpenStreetMap buildings (global layer)';
 
 export async function loadGlobalSite(lon: number, lat: number, radius = GLOBAL_RADIUS_M): Promise<LoadedPack> {
   const frame = createSiteFrame(lon, lat);
@@ -27,9 +27,9 @@ export async function loadGlobalSite(lon: number, lat: number, radius = GLOBAL_R
     bbox: [lon - dLon, lat - dLat, lon + dLon, lat + dLat],
     layers: {
       buildings: {
-        source: `OpenStreetMap（OpenFreeMap 向量切片 z14，${pack.count} 棟）`,
+        source: `OpenStreetMap (OpenFreeMap vector tiles z14, ${pack.count} buildings)`,
         license: OMT_LICENSE,
-        note: `高度取自 OSM 標籤（height，或樓層 × 3.66 m，整數公尺）；${guessed} 棟沒有標籤，以預設 5 m 顯示`,
+        note: `Heights from OSM tags (height, or levels × 3.66 m, whole metres); ${guessed} buildings have no tag and are shown at the default 5 m`,
       },
     },
   };

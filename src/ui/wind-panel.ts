@@ -16,7 +16,7 @@ import { RATIO_SCALE_MAX, type WindDisplay, WindOverlay } from '@/scene/wind-ove
 import { pointInRing } from '@/scene/site-frame';
 import type { SiteScene } from '@/scene/site-scene';
 
-export const DIRECTIONS_16 = ['北', '北北東', '北東', '東北東', '東', '東南東', '南東', '南南東', '南', '南南西', '南西', '西南西', '西', '西北西', '北西', '北北西'];
+export const DIRECTIONS_16 = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text?: string): HTMLElementTagNameMap[K] {
   const e = document.createElement(tag);
@@ -56,7 +56,7 @@ export class WindPanel {
     this.root = host
       ? el('div', 'flex flex-col gap-2 text-xs text-neutral-200')
       : el('div', 'absolute right-3 top-16 w-72 max-h-[calc(100%-5rem)] overflow-y-auto rounded bg-neutral-900/90 p-3 text-xs text-neutral-200 flex flex-col gap-2');
-    this.root.append(el('p', 'text-sm font-semibold text-neutral-100', '行人風（1.5 m）'));
+    this.root.append(el('p', 'text-sm font-semibold text-neutral-100', 'Pedestrian wind (1.5 m)'));
 
     const row = (label: string, control: HTMLElement) => {
       const r = el('label', 'flex flex-col gap-0.5');
@@ -64,7 +64,7 @@ export class WindPanel {
       return r;
     };
     this.direction = el('select', CONTROL);
-    DIRECTIONS_16.forEach((d, k) => this.direction.append(new Option(`${d}風（${k * 22.5}°）`, String(k * 22.5))));
+    DIRECTIONS_16.forEach((d, k) => this.direction.append(new Option(`${d} (${k * 22.5}°)`, String(k * 22.5))));
     this.speed = el('input', CONTROL);
     this.speed.type = 'number';
     this.speed.min = '1';
@@ -72,25 +72,25 @@ export class WindPanel {
     this.speed.step = '0.5';
     this.speed.value = '5';
     this.roughness = el('select', CONTROL);
-    for (const r of ROUGHNESS) this.roughness.append(new Option(`${r.id}：${r.label}`, r.id));
+    for (const r of ROUGHNESS) this.roughness.append(new Option(`${r.id}: ${r.label}`, r.id));
     this.roughness.value = 'IV';
     this.exclude = el('input');
     this.exclude.type = 'checkbox';
     const excludeRow = el('label', 'flex items-center gap-2');
-    excludeRow.append(this.exclude, el('span', '', '移除基地內現有建物（模擬空地）'));
+    excludeRow.append(this.exclude, el('span', '', 'Remove existing buildings on site (empty lot)'));
     this.source = el('select', CONTROL);
-    this.source.append(new Option('現況建物', 'existing'), new Option('設計方案（取代基地內現有建物）', 'design'));
-    this.updateButton = el('button', BUTTON, '更新量體（沿用流場）');
+    this.source.append(new Option('Existing buildings', 'existing'), new Option('Design scheme (replaces existing buildings on site)', 'design'));
+    this.updateButton = el('button', BUTTON, 'Update massing (keep flow field)');
     this.updateButton.type = 'button';
     this.updateButton.disabled = true;
-    this.updateButton.title = '換掉建物配置但保留目前流場，只需約 1/3 個流過時間就能重新平均';
+    this.updateButton.title = 'Swaps the buildings but keeps the current flow field; re-averaging takes only about 1/3 of a flow-through time';
     this.mode = el('select', CONTROL);
-    this.mode.append(new Option('風速比 U / U10', 'ratio'), new Option('Lawson 舒適度分級', 'comfort'));
+    this.mode.append(new Option('Wind speed ratio U/U10', 'ratio'), new Option('Lawson comfort classes', 'comfort'));
 
     const buttons = el('div', 'flex gap-2');
-    this.runButton = el('button', BUTTON, '計算風場');
+    this.runButton = el('button', BUTTON, 'Run wind simulation');
     this.runButton.type = 'button';
-    this.pauseButton = el('button', BUTTON, '暫停');
+    this.pauseButton = el('button', BUTTON, 'Pause');
     this.pauseButton.type = 'button';
     this.pauseButton.disabled = true;
     buttons.append(this.runButton, this.pauseButton);
@@ -101,19 +101,19 @@ export class WindPanel {
     this.legend = el('div', 'flex flex-col gap-1');
 
     this.root.append(
-      row('風向（風從哪裡來）', this.direction),
-      row('參考風速 U10（m/s，10 m 高）', this.speed),
-      row('地表粗度区分（AIJ）', this.roughness),
-      row('基地內', this.source),
+      row('Wind direction (blowing from)', this.direction),
+      row('Reference wind speed U10 (m/s at 10 m)', this.speed),
+      row('Terrain roughness category (AIJ)', this.roughness),
+      row('On site', this.source),
       excludeRow,
       buttons,
       this.updateButton,
-      row('顯示', this.mode),
+      row('Display', this.mode),
       this.legend,
       this.siteStats,
       this.status,
       this.warnings,
-      el('p', 'text-neutral-500', '單一風向、時間平均的行人高度風速比。Lawson 分級是「參考風一直以 U10 吹」時的類別，不是年頻率評估。地形攤平，建物以 LOD1／LOD2 為準。'),
+      el('p', 'text-neutral-500', 'Time-averaged pedestrian-level wind speed ratio for a single wind direction. The Lawson class assumes the reference wind blows at U10 all the time; it is not an annual frequency assessment. Terrain is flattened; buildings follow LOD1/LOD2.'),
     );
     (host ?? scene.root).append(this.root);
 
@@ -137,7 +137,7 @@ export class WindPanel {
     if (this.starting) return;
     this.starting = true;
     this.runButton.disabled = true;
-    this.status.textContent = '準備計算域與體素…';
+    this.status.textContent = 'Preparing domain and voxels...';
     try {
       await this.run?.dispose();
       this.run = null;
@@ -147,7 +147,7 @@ export class WindPanel {
         this.overlay = null;
       }
       const gpu = await requestGpuDevice();
-      if (!gpu) throw new Error('此瀏覽器沒有 WebGPU，風場無法計算（WebGL2 版求解器尚未實作）');
+      if (!gpu) throw new Error('This browser has no WebGPU, so the wind field cannot be computed (the WebGL2 solver is not implemented yet)');
       const { pack } = this.scene.loaded;
       const run = await WindRun.create({
         device: gpu.device,
@@ -178,16 +178,16 @@ export class WindPanel {
           this.redraw();
         },
         (e) => {
-          this.status.textContent = `計算失敗：${e instanceof Error ? e.message : String(e)}`;
+          this.status.textContent = `Simulation failed: ${e instanceof Error ? e.message : String(e)}`;
           this.pauseButton.disabled = true;
         },
       );
       this.pauseButton.disabled = false;
-      this.pauseButton.textContent = '暫停';
-      this.runButton.textContent = '重新計算';
+      this.pauseButton.textContent = 'Pause';
+      this.runButton.textContent = 'Run again';
       this.updateButton.disabled = false;
     } catch (e) {
-      this.status.textContent = `無法開始：${e instanceof Error ? e.message : String(e)}`;
+      this.status.textContent = `Could not start: ${e instanceof Error ? e.message : String(e)}`;
     } finally {
       this.starting = false;
       this.runButton.disabled = false;
@@ -198,7 +198,7 @@ export class WindPanel {
   private solidOptions(): { exclude?: ReadonlySet<number>; extraTriangles?: Float32Array } {
     if (this.source.value === 'design') {
       const m = this.scene.massing;
-      if (!m || m.positions.length === 0) throw new Error('設計分頁還沒有量體');
+      if (!m || m.positions.length === 0) throw new Error('The Design tab has no massing yet');
       return { exclude: this.scene.onSite, extraTriangles: m.positions };
     }
     return this.exclude.checked ? { exclude: this.scene.onSite } : {};
@@ -209,9 +209,9 @@ export class WindPanel {
     try {
       this.run.updateSolids(this.solidOptions());
       this.renderWarnings();
-      this.status.textContent = '已更新量體，從目前流場繼續；約 1/3 個流過時間後重新平均。';
+      this.status.textContent = 'Massing updated; continuing from the current flow field. Re-averaging starts after about 1/3 of a flow-through time.';
     } catch (e) {
-      this.status.textContent = `無法更新：${e instanceof Error ? e.message : String(e)}`;
+      this.status.textContent = `Could not update: ${e instanceof Error ? e.message : String(e)}`;
     }
   }
 
@@ -219,7 +219,7 @@ export class WindPanel {
     if (!this.run) return;
     if (this.run.isRunning) {
       await this.run.pause();
-      this.pauseButton.textContent = '繼續';
+      this.pauseButton.textContent = 'Resume';
     } else {
       this.run.start(
         (f) => {
@@ -227,10 +227,10 @@ export class WindPanel {
           this.redraw();
         },
         (e) => {
-          this.status.textContent = `計算失敗：${e instanceof Error ? e.message : String(e)}`;
+          this.status.textContent = `Simulation failed: ${e instanceof Error ? e.message : String(e)}`;
         },
       );
-      this.pauseButton.textContent = '暫停';
+      this.pauseButton.textContent = 'Pause';
     }
   }
 
@@ -239,9 +239,9 @@ export class WindPanel {
     if (!this.run) return;
     const { domain, voxels } = this.run.setup;
     const add = (t: string) => this.warnings.append(el('p', '', `⚠ ${t}`));
-    if (domain.dx > 3) add(`格點 ${domain.dx} m 偏粗，低層住宅只有 1～2 格高，巷弄風會被抹平。`);
-    if (voxels.stats.lostTooLow) add(`${voxels.stats.lostTooLow} 棟建物低於半格，未進入計算。`);
-    if (voxels.stats.lod2Buildings === 0) add('範圍內沒有 LOD2，屋頂一律視為平頂。');
+    if (domain.dx > 3) add(`Grid cell ${domain.dx} m is coarse: low-rise houses are only 1-2 cells tall and alley winds get smoothed out.`);
+    if (voxels.stats.lostTooLow) add(`${voxels.stats.lostTooLow} buildings are lower than half a grid cell and are left out of the simulation.`);
+    if (voxels.stats.lod2Buildings === 0) add('No LOD2 buildings in range: all roofs are treated as flat.');
   }
 
   private redraw(): void {
@@ -254,16 +254,16 @@ export class WindPanel {
     this.scene.results.wind = { domain, ratio: f.ratio, u10: this.u10, averaged: f.averaged, directionDeg: domain.directionDeg };
     const cells = domain.nx * domain.ny * domain.nz;
     this.status.textContent =
-      `格點 ${domain.nx}×${domain.ny}×${domain.nz}（dx ${domain.dx} m，${(cells / 1e6).toFixed(2)} M 格）\n` +
-      `${f.mlups.toFixed(0)} MLUPS・${f.steps.toLocaleString('en-US')} 步・模擬 ${f.seconds.toFixed(0)} s\n` +
-      `${f.averaged ? `時間平均中：${f.samples} 個樣本` : `${f.resumed ? '量體更新後重新暖機' : '暖機中'}：${(f.warmup * 100).toFixed(0)}%，顯示瞬時值`}`;
+      `Grid ${domain.nx}×${domain.ny}×${domain.nz} (dx ${domain.dx} m, ${(cells / 1e6).toFixed(2)} M cells)\n` +
+      `${f.mlups.toFixed(0)} MLUPS, ${f.steps.toLocaleString('en-US')} steps, ${f.seconds.toFixed(0)} s simulated\n` +
+      `${f.averaged ? `Time-averaging: ${f.samples} samples` : `${f.resumed ? 'Warm-up after massing update' : 'Warm-up'}: ${(f.warmup * 100).toFixed(0)}%, showing instantaneous values`}`;
     const mask = this.siteMask;
     const s = summarizeRatios(f.ratio, this.u10, mask ? (k) => mask[k] === 1 : undefined);
-    this.siteStats.replaceChildren(el('p', 'text-neutral-400', `基地內（${s.count} 格）：平均風速比 ${s.meanRatio.toFixed(2)}，95% ${s.p95Ratio.toFixed(2)}`));
+    this.siteStats.replaceChildren(el('p', 'text-neutral-400', `On site (${s.count} cells): mean wind speed ratio ${s.meanRatio.toFixed(2)}, 95th percentile ${s.p95Ratio.toFixed(2)}`));
     if (mode === 'comfort') {
       for (const c of LAWSON) {
         const share = s.shares[c.id] ?? 0;
-        if (share > 0) this.siteStats.append(el('p', '', `${c.label}：${(share * 100).toFixed(0)}%`));
+        if (share > 0) this.siteStats.append(el('p', '', `${c.label}: ${(share * 100).toFixed(0)}%`));
       }
     }
   }
@@ -276,7 +276,7 @@ export class WindPanel {
         const item = el('div', 'flex items-center gap-2');
         const sw = el('span', 'inline-block h-3 w-3 rounded-sm');
         sw.style.background = `rgb(${c.color.join(',')})`;
-        const range = Number.isFinite(c.maxSpeed) ? `≤ ${c.maxSpeed} m/s（比值 ≤ ${(c.maxSpeed / u10).toFixed(2)}）` : `> ${LAWSON[LAWSON.length - 2].maxSpeed} m/s`;
+        const range = Number.isFinite(c.maxSpeed) ? `≤ ${c.maxSpeed} m/s (ratio ≤ ${(c.maxSpeed / u10).toFixed(2)})` : `> ${LAWSON[LAWSON.length - 2].maxSpeed} m/s`;
         item.append(sw, el('span', '', `${c.label} ${range}`));
         this.legend.append(item);
       }

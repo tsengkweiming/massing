@@ -13,15 +13,15 @@ export interface AreaLimit {
 export const AREA_LIMITS: readonly AreaLimit[] = [
   {
     key: 'wind',
-    label: '風場模擬',
+    label: 'Wind simulation',
     maxM2: 1_000_000,
-    reason: 'LBM 格點數與 GPU 記憶體上限',
+    reason: 'LBM grid cell count and GPU memory limit',
   },
   {
     key: 'shadow',
-    label: '日影分析',
+    label: 'Shadow analysis',
     maxM2: 4_000_000,
-    reason: 'shadow map 解析度與累積張數',
+    reason: 'shadow map resolution and number of accumulated frames',
   },
 ];
 

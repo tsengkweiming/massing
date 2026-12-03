@@ -1,5 +1,5 @@
 /**
- * 法規量體 panel inside the 3D site view (Japan).
+ * Zoning envelope (法規量體) panel inside the 3D site view (Japan).
  *
  * Reads the zone at the site centre from the pack's zoning.geojson (PLATEAU
  * urf), lets the user mark road edges and override every parameter, then
@@ -32,6 +32,18 @@ const CONTROL = 'w-full rounded bg-neutral-800 px-2 py-1 text-xs text-neutral-10
 const SMALL = 'w-14 rounded bg-neutral-800 px-1.5 py-0.5 text-xs text-neutral-100';
 const BUTTON = 'rounded bg-neutral-800 px-2.5 py-1 text-xs text-neutral-100 hover:bg-neutral-700 disabled:opacity-40';
 const MAX_EDGES = 16;
+
+/** English use-district name for a PLATEAU code (zoning-table.json), not the Japanese name in the data. */
+function useDistrictName(code: number): string {
+  return (table.zones as Record<string, { name: string } | undefined>)[String(code)]?.name ?? `Use district code ${code}`;
+}
+
+/** PLATEAU urf fire district codes: 24 防火地域, 25 準防火地域. */
+function fireDistrictName(code: number): string {
+  if (code === 24) return 'Fire prevention district';
+  if (code === 25) return 'Quasi-fire prevention district';
+  return 'Fire district';
+}
 
 const GROUP_COLORS: Record<RuleGroup, number> = {
   absolute: 0x8b5cf6,
@@ -111,8 +123,8 @@ export class ZoningPanel {
     this.edges = this.ring.map(() => ({ kind: 'adjacent' }));
 
     this.root = el('div', 'flex flex-col gap-2 text-xs text-neutral-200');
-    this.root.append(el('p', 'text-sm font-semibold text-neutral-100', '法規最大量體（日本）'));
-    this.sourceNote = el('p', 'text-neutral-400', '讀取用途地域資料…');
+    this.root.append(el('p', 'text-sm font-semibold text-neutral-100', 'Maximum zoning envelope (Japan)'));
+    this.sourceNote = el('p', 'text-neutral-400', 'Loading use district data...');
 
     const row = (label: string, control: HTMLElement) => {
       const r = el('label', 'flex flex-col gap-0.5');
@@ -127,15 +139,16 @@ export class ZoningPanel {
       return i;
     };
     this.zoneSelect = el('select', CONTROL);
-    for (const [code, z] of Object.entries(table.zones)) this.zoneSelect.append(new Option(`${code}：${z.name}`, code));
+    for (const [code, z] of Object.entries(table.zones)) this.zoneSelect.append(new Option(`${code}: ${z.name}`, code));
     this.far = num('200', '10');
     this.bcr = num('60', '10');
     this.absHeight = num('', '1');
-    this.absHeight.placeholder = '無';
+    this.absHeight.placeholder = 'None';
     this.hdMax = num('', '1');
-    this.hdMax.placeholder = '無';
+    this.hdMax.placeholder = 'None';
     this.tokyoHd = el('select', CONTROL);
-    this.tokyoHd.append(new Option('不套用（資料未提供種別）', ''), new Option('第1種高度地区', '1'), new Option('第2種高度地区', '2'), new Option('第3種高度地区', '3'));
+    const hds = table.tokyoHeightDistricts;
+    this.tokyoHd.append(new Option('Not applied (category not in the data)', ''), new Option(hds['1'].name, '1'), new Option(hds['2'].name, '2'), new Option(hds['3'].name, '3'));
     const check = (label: string, checked = false) => {
       const wrap = el('label', 'flex items-center gap-2');
       const c = el('input');
@@ -144,39 +157,39 @@ export class ZoningPanel {
       wrap.append(c, el('span', '', label));
       return { wrap, c };
     };
-    const sh = check('日影規制の対象区域（中高層の北側斜線を除外）');
+    const sh = check('Shadow regulation applies (exempts the north-side setback plane in medium-high zones)');
     this.shadow = sh.c;
-    const co = check('角地緩和 建蔽率 +10%（法53条3項2号）');
+    const co = check('Corner lot relaxation, BCR +10% (BSA Art. 53(3) item 2)');
     this.corner = co.c;
-    const fp = check('防火・準防火地域内の耐火建築物等 +10%（法53条3項1号）');
+    const fp = check('Fire-resistant building in a fire / quasi-fire prevention district, BCR +10% (BSA Art. 53(3) item 1)');
     this.fireproof = fp.c;
     this.floorHeight = num('3', '0.1');
-    const he = check('隱藏基地內現有建物', true);
+    const he = check('Hide existing buildings on site', true);
     this.hideExisting = he.c;
 
     const grid2 = el('div', 'grid grid-cols-2 gap-2');
-    grid2.append(row('指定容積率 %', this.far), row('指定建蔽率 %', this.bcr), row('絶対高さ m（法55条）', this.absHeight), row('高度地区 最高 m', this.hdMax));
+    grid2.append(row('Designated FAR (%)', this.far), row('Designated BCR (%)', this.bcr), row('Absolute height limit (m, BSA Art. 55)', this.absHeight), row('Height control district max (m)', this.hdMax));
 
     this.edgeList = el('div', 'flex flex-col gap-1');
-    this.runButton = el('button', BUTTON, '生成法規量體');
+    this.runButton = el('button', BUTTON, 'Generate envelope');
     this.runButton.type = 'button';
     this.result = el('div', 'flex flex-col gap-1');
 
     this.root.append(
       this.sourceNote,
-      row('用途地域', this.zoneSelect),
+      row('Use district', this.zoneSelect),
       grid2,
-      row('高度地区（斜線型，東京都）', this.tokyoHd),
+      row('Height control district (slant-plane type, Tokyo)', this.tokyoHd),
       sh.wrap,
       co.wrap,
       fp.wrap,
-      el('p', 'mt-1 font-medium text-neutral-300', '基地邊界（建築基準法第43条：至少一邊接道）'),
+      el('p', 'mt-1 font-medium text-neutral-300', 'Site boundary (BSA Art. 43: at least one edge must front a road)'),
       this.edgeList,
-      row('樓層高 m（估算樓地板面積用）', this.floorHeight),
+      row('Floor height (m, for the gross floor area estimate)', this.floorHeight),
       he.wrap,
       this.runButton,
       this.result,
-      el('p', 'text-neutral-500', '法規解讀尚待建築師校對。未處理：2 以上前面道路（令132条）、天空率、日影規制檢核、地区計画。'),
+      el('p', 'text-neutral-500', 'Legal interpretation not yet reviewed by an architect. Not handled: two or more front roads (BSA Enforcement Order Art. 132), sky factor, shadow regulation check, district plans.'),
     );
     host.append(this.root);
 
@@ -202,24 +215,24 @@ export class ZoningPanel {
     const [cx, cz] = this.scene.siteCenter;
     const [lon, lat] = packLocalToLonLat(pack, cx, cz);
     if (entry.country !== 'JP') {
-      this.sourceNote.textContent = '基地不在日本：目前只實作日本法規（台灣在 todo 第 4 章），以下是日本法規的試算，請手動輸入參數。';
+      this.sourceNote.textContent = 'Site is not in Japan: only Japanese regulations are implemented so far (Taiwan is planned). The result below is a trial calculation under Japanese rules; enter the parameters manually.';
       return;
     }
     const url = entry.layers.zoning ? packFileUrl(entry, 'zoning.geojson') : null;
     if (!url) {
-      this.sourceNote.textContent = '此資料包沒有用途地域資料，請手動輸入參數。';
+      this.sourceNote.textContent = 'This data pack has no use district data; enter the parameters manually.';
       return;
     }
     try {
       const fc = (await (await fetch(url)).json()) as FeatureCollection;
       this.zone = zoneAt(fc, lon, lat);
     } catch (e) {
-      this.sourceNote.textContent = `用途地域資料讀取失敗：${e instanceof Error ? e.message : String(e)}`;
+      this.sourceNote.textContent = `Failed to load use district data: ${e instanceof Error ? e.message : String(e)}`;
       return;
     }
     const z = this.zone;
     if (!z.use) {
-      this.sourceNote.textContent = '基地中心不在任何用途地域內（資料範圍外），請手動輸入。';
+      this.sourceNote.textContent = 'The site centre is not inside any use district (outside the data coverage); enter the parameters manually.';
       return;
     }
     if (z.use.code >= 1 && z.use.code <= 13) this.zoneSelect.value = String(z.use.code);
@@ -228,19 +241,19 @@ export class ZoningPanel {
     if (z.use.heightLimit) this.absHeight.value = String(z.use.heightLimit);
     if (z.heightDistrict?.maxHeight) this.hdMax.value = String(z.heightDistrict.maxHeight);
     const parts = [
-      `${z.use.location ?? ''} ${z.use.name}`.trim(),
-      `容積率 ${z.use.floorAreaRate ?? '?'}%・建蔽率 ${z.use.buildingCoverageRate ?? '?'}%`,
-      z.use.heightLimit ? `絶対高さ ${z.use.heightLimit} m` : '',
-      z.heightDistrict ? (z.heightDistrict.maxHeight ? `高度地区 最高 ${z.heightDistrict.maxHeight} m` : '高度地区（斜線型，種別需手動選擇）') : '',
-      z.fire ? z.fire.name : '',
+      useDistrictName(z.use.code),
+      `FAR ${z.use.floorAreaRate ?? '?'}%, BCR ${z.use.buildingCoverageRate ?? '?'}%`,
+      z.use.heightLimit ? `Absolute height limit ${z.use.heightLimit} m` : '',
+      z.heightDistrict ? (z.heightDistrict.maxHeight ? `Height control district, max ${z.heightDistrict.maxHeight} m` : 'Height control district (slant-plane type; choose the category manually)') : '',
+      z.fire ? fireDistrictName(z.fire.code) : '',
     ].filter(Boolean);
-    this.sourceNote.textContent = `PLATEAU 都市計画決定情報：${parts.join('、')}`;
+    this.sourceNote.textContent = `PLATEAU city planning data: ${parts.join('; ')}`;
   }
 
   private renderEdges(): void {
     this.edgeList.replaceChildren();
     if (this.ring.length > MAX_EDGES) {
-      this.edgeList.append(el('p', 'text-amber-300', `基地有 ${this.ring.length} 條邊（圓形或細碎多邊形），不適合法規分析。請回地圖改用方形或多邊形選區。`));
+      this.edgeList.append(el('p', 'text-amber-300', `The site has ${this.ring.length} edges (a circle or a very finely divided polygon), which is not suitable for zoning analysis. Go back to the map and select a rectangle or polygon instead.`));
       this.runButton.disabled = true;
       return;
     }
@@ -251,17 +264,17 @@ export class ZoningPanel {
       const dir = DIRECTIONS_16[Math.round(bearing / 22.5) % 16];
       const rowEl = el('div', 'flex items-center gap-1.5');
       const kind = el('select', 'rounded bg-neutral-800 px-1 py-0.5 text-xs text-neutral-100');
-      kind.append(new Option('隣地', 'adjacent'), new Option('道路', 'road'));
+      kind.append(new Option('Adjacent lot', 'adjacent'), new Option('Road', 'road'));
       kind.value = this.edges[k].kind;
       const width = el('input', SMALL);
       width.type = 'number';
       width.step = '0.5';
-      width.placeholder = '幅員';
+      width.placeholder = 'Width';
       width.value = String(this.edges[k].roadWidth ?? 4);
       const setback = el('input', SMALL);
       setback.type = 'number';
       setback.step = '0.5';
-      setback.placeholder = '後退';
+      setback.placeholder = 'Setback';
       setback.value = String(this.edges[k].setback ?? 0);
       const sync = () => {
         const road = kind.value === 'road';
@@ -275,11 +288,11 @@ export class ZoningPanel {
       setback.addEventListener('input', sync);
       rowEl.addEventListener('mouseenter', () => this.drawEdges(k));
       rowEl.addEventListener('mouseleave', () => this.drawEdges());
-      rowEl.append(el('span', 'w-24 shrink-0 text-neutral-300', `邊${k + 1} ${dir}側 ${len.toFixed(1)} m`), kind, width, setback);
+      rowEl.append(el('span', 'w-24 shrink-0 text-neutral-300', `Edge ${k + 1} ${dir} ${len.toFixed(1)} m`), kind, width, setback);
       this.edgeList.append(rowEl);
       sync();
     });
-    this.edgeList.append(el('p', 'text-neutral-500', '欄位：種類、道路幅員 m、後退距離 m（法56条2項）。滑過一列可在 3D 中標出該邊。'));
+    this.edgeList.append(el('p', 'text-neutral-500', 'Columns: type, road width (m), setback (m, BSA Art. 56(2)). Hover a row to highlight that edge in 3D.'));
   }
 
   /** Road edges in blue with the road strip, the hovered edge in yellow. */
@@ -346,11 +359,11 @@ export class ZoningPanel {
     if (this.busy) return;
     this.busy = true;
     this.runButton.disabled = true;
-    this.result.replaceChildren(el('p', 'text-neutral-400', '計算中…'));
+    this.result.replaceChildren(el('p', 'text-neutral-400', 'Computing...'));
     try {
       const input = this.input();
       if (!input.edges.some((e) => e.kind === 'road')) {
-        this.result.replaceChildren(el('p', 'text-amber-300', '請至少把一條邊設為道路（接道義務，法43条）。'));
+        this.result.replaceChildren(el('p', 'text-amber-300', 'Set at least one edge to Road (road frontage requirement, BSA Art. 43).'));
         return;
       }
       const rules = jpRules(input);
@@ -389,7 +402,7 @@ export class ZoningPanel {
       this.scene.root.dispatchEvent(new CustomEvent('envelope'));
       this.renderResult(env, rules.length);
     } catch (e) {
-      this.result.replaceChildren(el('p', 'text-rose-400', `量體計算失敗：${e instanceof Error ? e.message : String(e)}`));
+      this.result.replaceChildren(el('p', 'text-rose-400', `Envelope computation failed: ${e instanceof Error ? e.message : String(e)}`));
     } finally {
       this.busy = false;
       this.runButton.disabled = this.ring.length > MAX_EDGES;
@@ -400,23 +413,23 @@ export class ZoningPanel {
     const zone = zoneInfo(Number(this.zoneSelect.value));
     const fmt = (v: number) => Math.round(v).toLocaleString('en-US');
     const out: HTMLElement[] = [];
-    out.push(el('p', 'font-medium text-teal-300', `${zone.name}：量體 ${fmt(env.volume)} m³，最高 ${env.maxHeight.toFixed(1)} m（${ruleCount} 條限制面）`));
-    out.push(el('p', '', `基地 ${fmt(env.siteArea)} m²・建蔽率上限 ${fmt(env.coverageArea)} m²`));
+    out.push(el('p', 'font-medium text-teal-300', `${zone.name}: volume ${fmt(env.volume)} m³, max height ${env.maxHeight.toFixed(1)} m (${ruleCount} limit surfaces)`));
+    out.push(el('p', '', `Site ${fmt(env.siteArea)} m², BCR cap ${fmt(env.coverageArea)} m²`));
     out.push(
-      el('p', '', `容積率 ${env.farRate.toFixed(0)}%${env.farRoadLimited ? '（受前面道路幅員限制，法52条2項）' : ''} → 樓地板上限 ${fmt(env.farArea)} m²`),
+      el('p', '', `FAR ${env.farRate.toFixed(0)}%${env.farRoadLimited ? ' (limited by the front road width, BSA Art. 52(2))' : ''} → gross floor area cap ${fmt(env.farArea)} m²`),
     );
-    out.push(el('p', '', `法規量體在建蔽率內可容納 ${fmt(env.envelopeFloorArea)} m²（${env.floors.length} 層）`));
+    out.push(el('p', '', `The envelope holds ${fmt(env.envelopeFloorArea)} m² of gross floor area within the BCR (${env.floors.length} floors)`));
     out.push(
       el(
         'p',
         env.governing === 'far' ? 'text-emerald-300' : 'text-amber-300',
-        env.governing === 'far' ? '→ 由容積率決定總量；量體形狀還有餘裕可調整。' : '→ 由斜線與高度限制決定總量；容積率用不完。',
+        env.governing === 'far' ? '→ FAR governs the total; the envelope shape has room to adjust.' : '→ Setback planes and height limits govern the total; the FAR cannot be fully used.',
       ),
     );
     const floors = el('p', 'font-mono text-[11px] text-neutral-400');
-    floors.textContent = env.floors.map((f) => `${f.level}F ${fmt(f.usable)}${f.usable < f.envelopeArea ? '*' : ''}`).join('  ') + (env.floors.some((f) => f.usable < f.envelopeArea) ? '  （* 受建蔽率限制）' : '');
+    floors.textContent = env.floors.map((f) => `${f.level}F ${fmt(f.usable)}${f.usable < f.envelopeArea ? '*' : ''}`).join('  ') + (env.floors.some((f) => f.usable < f.envelopeArea) ? '  (* limited by BCR)' : '');
     out.push(floors);
-    out.push(el('p', 'mt-1 font-medium text-neutral-300', '各規則吃掉的量體（勾選以顯示）'));
+    out.push(el('p', 'mt-1 font-medium text-neutral-300', 'Volume removed by each rule (check to show)'));
     for (const g of env.groups) {
       const wrap = el('label', 'flex items-start gap-2');
       const c = el('input');
@@ -429,7 +442,7 @@ export class ZoningPanel {
       const sw = el('span', 'mt-0.5 inline-block h-3 w-3 shrink-0 rounded-sm');
       sw.style.background = `#${GROUP_COLORS[g.group].toString(16).padStart(6, '0')}`;
       const text = el('span', '');
-      text.textContent = `${g.label}：${fmt(g.removed)} m³（${g.laws.join('、')}）`;
+      text.textContent = `${g.label}: ${fmt(g.removed)} m³ (${g.laws.join('; ')})`;
       wrap.append(c, sw, text);
       out.push(wrap);
     }

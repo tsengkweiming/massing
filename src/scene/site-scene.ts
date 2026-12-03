@@ -32,6 +32,7 @@ import {
 import { WebGPURenderer } from 'three/webgpu';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { LoadedPack } from '@/data/plateau/pack-cache';
+import { usageLabelEn } from '@/data/plateau/usage-en';
 import type { PlaneGrid } from '@/sun/shadow-hours';
 import type { WindDomain } from '@/wind/voxelize/domain';
 import type { LonLat } from '@/map/geometry';
@@ -163,14 +164,14 @@ export class SiteScene {
 
     // Overlay UI
     const top = el('div', 'absolute left-3 top-3 flex items-center gap-2');
-    const back = el('button', 'rounded bg-neutral-900/85 px-3 py-1.5 text-sm text-neutral-100 hover:bg-neutral-800', '← 回到地圖');
+    const back = el('button', 'rounded bg-neutral-900/85 px-3 py-1.5 text-sm text-neutral-100 hover:bg-neutral-800', '← Back to map');
     back.type = 'button';
     back.addEventListener('click', () => opts.onClose?.());
     const backendLabel = (renderer.backend as { isWebGPUBackend?: boolean }).isWebGPUBackend ? 'WebGPU' : 'WebGL2';
     const badge = el('span', 'rounded bg-neutral-900/70 px-2 py-1 font-mono text-[11px] text-neutral-300');
     top.append(back, badge);
     this.compass = el('div', 'absolute right-3 top-3 flex h-12 w-12 items-center justify-center rounded-full bg-neutral-900/80 text-xs font-semibold text-white');
-    this.compass.title = '北';
+    this.compass.title = 'North';
     this.compass.innerHTML =
       '<svg viewBox="0 0 24 24" class="h-8 w-8"><path d="M12 2 L16 14 L12 11.5 L8 14 Z" fill="#e8590c"/><path d="M12 22 L8 14 L12 16.5 L16 14 Z" fill="#9ca3af"/></svg>';
     const n = el('span', 'absolute -top-0.5 text-[10px] text-white', 'N');
@@ -258,7 +259,7 @@ export class SiteScene {
     this.controls.maxDistance = extent * 1.5;
     this.controls.update();
 
-    badge.textContent = `${backendLabel}・${built.stats.triangles.toLocaleString('en-US')} 三角形`;
+    badge.textContent = `${backendLabel} | ${built.stats.triangles.toLocaleString('en-US')} triangles`;
     this.renderInfo(null, built.stats);
 
     renderer.domElement.addEventListener('pointerdown', this.onPointerDown);
@@ -326,12 +327,12 @@ export class SiteScene {
   }
 
   describe(i: number): PickedBuilding {
-    const { pack, meta } = this.loaded;
+    const { pack } = this.loaded;
     const code = pack.usage[i];
     return {
       index: i,
       gmlId: pack.id(i),
-      usage: code ? (meta.usageLabels?.[String(code)] ?? String(code)) : '不明',
+      usage: usageLabelEn(code),
       heightLod1: pack.heightLod1[i],
       measuredHeight: pack.measuredHeight[i],
       storeys: pack.storeysAbove[i],
@@ -382,27 +383,27 @@ export class SiteScene {
       this.info.append(el('p', 'font-semibold text-neutral-100', meta.name ?? entry.name));
       if (stats) {
         this.info.append(
-          el('p', '', `LOD2 ${stats.lod2.toLocaleString('en-US')} 棟、LOD1 ${stats.lod1.toLocaleString('en-US')} 棟${stats.guessedHeight ? `（${stats.guessedHeight} 棟高度為推估值，黃色）` : ''}`),
+          el('p', '', `LOD2 ${stats.lod2.toLocaleString('en-US')} buildings, LOD1 ${stats.lod1.toLocaleString('en-US')} buildings${stats.guessedHeight ? ` (${stats.guessedHeight} with estimated height, yellow)` : ''}`),
         );
       }
-      this.info.append(el('p', '', `基地內現有建物 ${this.onSite.size} 棟（橘色）。點選建物看屬性。`));
-      this.info.append(el('p', 'mt-1 text-neutral-500', meta.license ?? '出典：国土交通省 Project PLATEAU'));
+      this.info.append(el('p', '', `${this.onSite.size} existing buildings on site (orange). Click a building to see its attributes.`));
+      this.info.append(el('p', 'mt-1 text-neutral-500', meta.license ?? 'Source: MLIT Project PLATEAU'));
       const note = entry.layers.buildings?.note;
       if (note) this.info.append(el('p', 'text-neutral-500', note));
       return;
     }
-    const fmt = (h: number) => (Number.isFinite(h) ? `${h.toFixed(1)} m` : '不明');
+    const fmt = (h: number) => (Number.isFinite(h) ? `${h.toFixed(1)} m` : 'Unknown');
     const dl = el('dl', 'grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5');
     const row = (k: string, v: string) => dl.append(el('dt', 'text-neutral-500', k), el('dd', '', v));
-    row('用途', b.usage);
-    row('幾何', b.lod);
-    row('LOD1 高度', fmt(b.heightLod1));
-    row('計測高さ', fmt(b.measuredHeight));
-    row('地上階數', b.storeys >= 0 ? String(b.storeys) : '不明');
+    row('Usage', b.usage);
+    row('Geometry', b.lod);
+    row('LOD1 height', fmt(b.heightLod1));
+    row('Measured height', fmt(b.measuredHeight));
+    row('Storeys above ground', b.storeys >= 0 ? String(b.storeys) : 'Unknown');
     row('gml:id', b.gmlId);
     this.info.append(dl);
-    if (b.guessedHeight) this.info.append(el('p', 'mt-1 text-amber-300', '高度為推估值（資料沒有高度）'));
-    if (this.onSite.has(b.index)) this.info.append(el('p', 'mt-1 text-orange-300', '在基地範圍內'));
+    if (b.guessedHeight) this.info.append(el('p', 'mt-1 text-amber-300', 'Estimated height (no height in the data)'));
+    if (this.onSite.has(b.index)) this.info.append(el('p', 'mt-1 text-orange-300', 'Within the site'));
   }
 
   /** Show or hide the existing buildings on the site (to see a massing in their place). */

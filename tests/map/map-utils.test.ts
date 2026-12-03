@@ -145,8 +145,8 @@ describe('site file import', () => {
       }),
     );
     expect(r.ring[0]).toEqual([139.76, 35.68]);
-    expect(r.warnings.some((w) => w.includes('面積最大'))).toBe(true);
-    expect(r.warnings.some((w) => w.includes('內環'))).toBe(true);
+    expect(r.warnings.some((w) => w.includes('largest'))).toBe(true);
+    expect(r.warnings.some((w) => w.includes('inner rings'))).toBe(true);
   });
 
   it('rejects projected GeoJSON, empty files and broken JSON', () => {
@@ -212,25 +212,25 @@ describe('Photon mapping', () => {
       },
     });
     expect(r?.label).toBe('東京駅');
-    expect(r?.kind).toBe('車站');
-    expect(r?.detail).toBe('千代田区、東京都、日本');
+    expect(r?.kind).toBe('Station');
+    expect(r?.detail).toBe('千代田区, 東京都, 日本'); // names come from OSM as given
     expect(r?.bbox).toEqual([139.76, 35.67, 139.77, 35.69]);
   });
 
   it('dedupes the same place reported by several OSM objects', () => {
-    const a = { label: '台北車站', kind: '車站', detail: '中正區', center: [121.5175, 25.0462] as LonLat, source: 'photon' as const };
+    const a = { label: '台北車站', kind: 'Station', detail: '中正區', center: [121.5175, 25.0462] as LonLat, source: 'photon' as const };
     const mrt = { ...a, center: [121.5143, 25.0485] as LonLat }; // ~380 m away, same name and kind
-    const building = { ...a, kind: '建物', center: [121.5143, 25.0487] as LonLat };
+    const building = { ...a, kind: 'Building', center: [121.5143, 25.0487] as LonLat };
     const far = { ...a, center: [121.6, 25.1] as LonLat };
     const other = { ...a, label: '臺北車站' };
     expect(dedupeResults([a, mrt, building, far, other])).toEqual([a, building, far, other]);
   });
 
   it('labels OSM feature types', () => {
-    expect(featureKind('railway', 'station')).toBe('車站');
-    expect(featureKind('highway', 'steps')).toBe('步道');
-    expect(featureKind('highway', 'residential')).toBe('道路');
-    expect(featureKind('building', 'yes')).toBe('建物');
+    expect(featureKind('railway', 'station')).toBe('Station');
+    expect(featureKind('highway', 'steps')).toBe('Footpath');
+    expect(featureKind('highway', 'residential')).toBe('Road');
+    expect(featureKind('building', 'yes')).toBe('Building');
     expect(featureKind('craft', 'brewery')).toBe('');
   });
 

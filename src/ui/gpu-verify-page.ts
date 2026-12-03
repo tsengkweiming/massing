@@ -92,7 +92,7 @@ export async function runGpuVerifyPage(root: HTMLElement): Promise<void> {
     if (!gpu) throw new Error('WebGPU is not available in this browser');
     const info = gpu.adapter.info;
     state.adapter = `${info.vendor} ${info.architecture} ${info.description}`.trim();
-    adapterEl.textContent = `adapter: ${state.adapter}・max storage binding ${(gpu.device.limits.maxStorageBufferBindingSize / 1e6).toFixed(0)} MB`;
+    adapterEl.textContent = `adapter: ${state.adapter} - max storage binding ${(gpu.device.limits.maxStorageBufferBindingSize / 1e6).toFixed(0)} MB`;
     gpu.device.addEventListener('uncapturederror', (e) => {
       state.error = (e as GPUUncapturedErrorEvent).error.message;
       summary.textContent = `GPU error: ${state.error}`;

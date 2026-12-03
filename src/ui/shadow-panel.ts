@@ -1,5 +1,5 @@
 /**
- * 日影 panel inside the 3D view: shadow hours of the envelope (or of the
+ * Shadow (日影) panel inside the 3D view: shadow hours of the envelope (or of the
  * existing buildings on the site) on the winter solstice, checked against
  * 日影規制 (建築基準法第56条の2・別表第4).
  */
@@ -58,26 +58,26 @@ export class ShadowPanel {
       return r;
     };
     this.source = el('select', CONTROL);
-    this.source.append(new Option('法規量體（法規量體分頁生成後）', 'envelope'), new Option('基地內現有建物', 'existing'));
+    this.source.append(new Option('Zoning envelope (after generating it in the Zoning tab)', 'envelope'), new Option('Existing buildings on site', 'existing'));
     this.zone = el('select', CONTROL);
     for (let c = 1; c <= 13; c++) {
       if (c === 10 || c === 12 || c === 13) continue; // 日影規制なし
-      this.zone.append(new Option(`${c}：${zoneInfo(c).name}`, String(c)));
+      this.zone.append(new Option(`${c}: ${zoneInfo(c).name}`, String(c)));
     }
     this.klass = el('select', CONTROL);
     this.plane = el('select', CONTROL);
-    this.runButton = el('button', BUTTON, '計算冬至日影');
+    this.runButton = el('button', BUTTON, 'Compute winter solstice shadow');
     this.runButton.type = 'button';
     this.result = el('div', 'flex flex-col gap-1');
     this.root.append(
-      el('p', 'text-sm font-semibold text-neutral-100', '日影規制（冬至日）'),
-      row('對象', this.source),
-      row('用途地域（決定別表第4的欄）', this.zone),
-      row('規制值（條例指定的號）', this.klass),
-      row('測定面高度', this.plane),
+      el('p', 'text-sm font-semibold text-neutral-100', 'Shadow regulation (winter solstice)'),
+      row('Subject', this.source),
+      row('Use district (selects the row of Appended Table 4)', this.zone),
+      row('Limits (class set by local ordinance)', this.klass),
+      row('Measurement plane height', this.plane),
       this.runButton,
       this.result,
-      el('p', 'text-neutral-500', '真太陽時、每 10 分鐘取樣。哪一號、哪個測定面由各地方公共團體條例指定，PLATEAU 沒有這項資料，請依條例選擇。未處理：令135条の12 的緩和（道路、水面、高低差）。'),
+      el('p', 'text-neutral-500', 'True solar time, sampled every 10 minutes. The class and the measurement plane are set by each local government\'s ordinance and are not in PLATEAU data; choose them per the ordinance. Not handled: relaxations under BSA Enforcement Order Art. 135-12 (roads, water, ground level differences).'),
     );
     host.append(this.root);
     this.zone.addEventListener('change', () => this.renderOptions());
@@ -123,8 +123,8 @@ export class ShadowPanel {
     this.plane.replaceChildren();
     if (!g) return;
     for (const [k, v] of Object.entries(g.classes)) {
-      const label = { '1': '(一)', '2': '(二)', '3': '(三)' }[k as ShadowClass];
-      this.klass.append(new Option(`${label} 5–10 m：${v.near} h／10 m 以上：${v.far} h`, k));
+      // 号 (一)(二)(三) -> class (1)(2)(3)
+      this.klass.append(new Option(`Class (${k}) 5-10 m: ${v.near} h / beyond 10 m: ${v.far} h`, k));
     }
     for (const h of g.measureHeights) this.plane.append(new Option(`${h} m`, String(h)));
   }
@@ -145,10 +145,10 @@ export class ShadowPanel {
     if (this.busy) return;
     this.busy = true;
     this.runButton.disabled = true;
-    this.result.replaceChildren(el('p', 'text-neutral-400', '計算中…'));
+    this.result.replaceChildren(el('p', 'text-neutral-400', 'Computing...'));
     try {
       const group = shadowGroupFor(Number(this.zone.value));
-      if (!group) throw new Error('此用途地域沒有日影規制');
+      if (!group) throw new Error('This use district has no shadow regulation');
       const limits = group.classes[this.klass.value as ShadowClass]!;
       const height = Number(this.plane.value);
       let tris: Float32Array;
@@ -156,7 +156,7 @@ export class ShadowPanel {
       let storeys: number;
       if (this.source.value === 'envelope') {
         const env = this.scene.envelope;
-        if (!env) throw new Error('請先在「法規量體」分頁生成量體');
+        if (!env) throw new Error('Generate the envelope in the Zoning tab first');
         tris = env.positions;
         subjectHeight = env.maxHeight;
         storeys = env.storeys;
@@ -165,7 +165,7 @@ export class ShadowPanel {
         subjectHeight = 0;
         for (let k = 1; k < tris.length; k += 3) subjectHeight = Math.max(subjectHeight, tris[k]);
         storeys = Math.max(1, Math.round(subjectHeight / 3));
-        if (tris.length === 0) throw new Error('基地內沒有現有建物');
+        if (tris.length === 0) throw new Error('There are no existing buildings on the site');
       }
 
       const { pack } = this.scene.loaded;
@@ -195,7 +195,7 @@ export class ShadowPanel {
       await this.draw(grid, hours, check);
       this.renderResult(check, group.target, isShadowTarget(group, subjectHeight, storeys), subjectHeight, { from, to, ms, gpu: !!gpu, points: grid.nx * grid.nz, spacing, tris: tris.length / 9 });
     } catch (e) {
-      this.result.replaceChildren(el('p', 'text-rose-400', `日影計算失敗：${e instanceof Error ? e.message : String(e)}`));
+      this.result.replaceChildren(el('p', 'text-rose-400', `Shadow computation failed: ${e instanceof Error ? e.message : String(e)}`));
     } finally {
       this.busy = false;
       this.runButton.disabled = false;
@@ -254,12 +254,12 @@ export class ShadowPanel {
   private renderResult(c: ShadowCheck, target: string, isTarget: boolean, height: number, info: { from: number; to: number; ms: number; gpu: boolean; points: number; spacing: number; tris: number }): void {
     const fmt = (h: number) => `${h.toFixed(2)} h`;
     const out: HTMLElement[] = [];
-    out.push(el('p', isTarget ? 'text-neutral-300' : 'text-amber-300', isTarget ? `對象建築物（${target}）：是，最高 ${height.toFixed(1)} m` : `不是日影規制的對象建築物（${target}）。以下僅供參考。`));
-    out.push(el('p', c.maxNear > c.limits.near ? 'text-rose-400' : 'text-emerald-300', `5–10 m 範圍：最長 ${fmt(c.maxNear)}／限 ${c.limits.near} h${c.overNearArea ? `，超出 ${Math.round(c.overNearArea)} m²` : ''}`));
-    out.push(el('p', c.maxFar > c.limits.far ? 'text-rose-400' : 'text-emerald-300', `10 m 以上：最長 ${fmt(c.maxFar)}／限 ${c.limits.far} h${c.overFarArea ? `，超出 ${Math.round(c.overFarArea)} m²` : ''}`));
-    out.push(el('p', `font-medium ${c.pass ? 'text-emerald-300' : 'text-rose-400'}`, c.pass ? '→ 符合日影規制' : '→ 不符合：紅色格子超過規制時間，量體需要再壓低或退縮'));
+    out.push(el('p', isTarget ? 'text-neutral-300' : 'text-amber-300', isTarget ? `Subject to the shadow regulation (${target}): yes, max height ${height.toFixed(1)} m` : `Not subject to the shadow regulation (${target}). Results below are for reference only.`));
+    out.push(el('p', c.maxNear > c.limits.near ? 'text-rose-400' : 'text-emerald-300', `5-10 m band: max ${fmt(c.maxNear)} / limit ${c.limits.near} h${c.overNearArea ? `, ${Math.round(c.overNearArea)} m² over` : ''}`));
+    out.push(el('p', c.maxFar > c.limits.far ? 'text-rose-400' : 'text-emerald-300', `Beyond 10 m: max ${fmt(c.maxFar)} / limit ${c.limits.far} h${c.overFarArea ? `, ${Math.round(c.overFarArea)} m² over` : ''}`));
+    out.push(el('p', `font-medium ${c.pass ? 'text-emerald-300' : 'text-rose-400'}`, c.pass ? '→ Complies with the shadow regulation' : '→ Does not comply: red cells exceed the limit; lower or set back the massing'));
     out.push(
-      el('p', 'font-mono text-[11px] text-neutral-500', `真太陽時 ${info.from}–${info.to} 時・${info.points.toLocaleString('en-US')} 點（${info.spacing.toFixed(1)} m）・${info.tris} 三角形・${info.gpu ? 'WebGPU' : 'CPU'} ${info.ms.toFixed(0)} ms`),
+      el('p', 'font-mono text-[11px] text-neutral-500', `True solar time ${info.from}:00-${info.to}:00, ${info.points.toLocaleString('en-US')} points (${info.spacing.toFixed(1)} m), ${info.tris} triangles, ${info.gpu ? 'WebGPU' : 'CPU'} ${info.ms.toFixed(0)} ms`),
     );
     const legend = el('div', 'flex items-center gap-2 text-neutral-400');
     const bar = el('span', 'inline-block h-2 w-24 rounded-sm');

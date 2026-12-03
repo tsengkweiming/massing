@@ -85,38 +85,38 @@ export class DesignPanel {
     this.storey.step = '0.1';
     this.storey.value = '3';
     const storeyRow = el('label', 'flex items-center gap-2');
-    storeyRow.append(el('span', 'shrink-0 text-neutral-400', '樓層高 m'), this.storey);
+    storeyRow.append(el('span', 'shrink-0 text-neutral-400', 'Storey height m'), this.storey);
     const live = el('label', 'flex items-center gap-2');
     this.liveShadow = el('input');
     this.liveShadow.type = 'checkbox';
     this.liveShadow.checked = true;
-    live.append(this.liveShadow, el('span', '', '修改時即時檢核日影（用日影分頁的設定）'));
+    live.append(this.liveShadow, el('span', '', 'Check shadow regulation live while editing (uses the Shadow tab settings)'));
     const actions = el('div', 'flex gap-2');
-    const add = el('button', BUTTON, '新增量體');
+    const add = el('button', BUTTON, 'Add volume');
     add.type = 'button';
-    const save = el('button', BUTTON, '存為方案');
+    const save = el('button', BUTTON, 'Save as scheme');
     save.type = 'button';
     actions.append(add, save);
     this.list = el('div', 'flex flex-col gap-2');
     this.metricsBox = el('div', 'flex flex-col gap-0.5');
     this.schemesBox = el('div', 'flex flex-col gap-1');
     this.root.append(
-      el('p', 'text-sm font-semibold text-neutral-100', '設計量體'),
-      el('p', 'text-neutral-400', '矩形量體可疊層、旋轉。座標為相對基地中心的東、北距離（m）。'),
+      el('p', 'text-sm font-semibold text-neutral-100', 'Design massing'),
+      el('p', 'text-neutral-400', 'Rectangular volumes can be stacked and rotated. Coordinates are east and north distances from the site centre (m).'),
       storeyRow,
       live,
       this.list,
       actions,
       this.metricsBox,
-      el('p', 'mt-1 font-medium text-neutral-300', '方案比較'),
+      el('p', 'mt-1 font-medium text-neutral-300', 'Scheme comparison'),
       this.schemesBox,
-      el('p', 'text-neutral-500', '容積率以延床面積直接計算，未扣除不算入部分（共用廊下、車庫等）。風場請到「行人風」分頁選「設計方案」。'),
+      el('p', 'text-neutral-500', 'Floor area ratio is computed directly from gross floor area, without deducting excluded floor area (shared corridors, parking, etc.). For wind, choose "Design scheme" in the Wind tab.'),
     );
     host.append(this.root);
 
     add.addEventListener('click', () => {
       const base = this.volumes[this.volumes.length - 1] ?? this.defaultVolume();
-      this.volumes.push({ ...base, id: newVolumeId(), name: `量體 ${this.volumes.length + 1}`, baseFloor: base.baseFloor + base.floors, floors: 1, width: base.width * 0.6, depth: base.depth * 0.6 });
+      this.volumes.push({ ...base, id: newVolumeId(), name: `Volume ${this.volumes.length + 1}`, baseFloor: base.baseFloor + base.floors, floors: 1, width: base.width * 0.6, depth: base.depth * 0.6 });
       this.renderList();
       this.schedule();
     });
@@ -163,7 +163,7 @@ export class DesignPanel {
     const maxFloors = this.scene.envelope ? Math.max(1, Math.floor(this.scene.envelope.maxHeight / storey)) : 3;
     return {
       id: newVolumeId(),
-      name: '量體 1',
+      name: 'Volume 1',
       cx: c[0] + ((w0 + w1) / 2) * ux[0] + ((d0 + d1) / 2) * uy[0],
       cy: c[1] + ((w0 + w1) / 2) * ux[1] + ((d0 + d1) / 2) * uy[1],
       width: Math.round((w1 - w0) * 0.7 * 10) / 10,
@@ -181,9 +181,9 @@ export class DesignPanel {
       const card = el('div', 'rounded border border-neutral-700 p-2 flex flex-col gap-1');
       const head = el('div', 'flex items-center gap-2');
       head.append(el('span', 'font-medium text-neutral-200', v.name));
-      const dup = el('button', BUTTON, '複製');
+      const dup = el('button', BUTTON, 'Duplicate');
       dup.type = 'button';
-      const del = el('button', BUTTON, '刪除');
+      const del = el('button', BUTTON, 'Delete');
       del.type = 'button';
       del.disabled = this.volumes.length === 1;
       head.append(dup, del);
@@ -204,13 +204,13 @@ export class DesignPanel {
         w.append(i);
         grid.append(w);
       };
-      field('東 m', () => v.cx - cx, (n) => (v.cx = cx + n), 0.5);
-      field('北 m', () => v.cy + cz, (n) => (v.cy = n - cz), 0.5);
-      field('寬 m', () => v.width, (n) => (v.width = n), 0.5, 0.5);
-      field('深 m', () => v.depth, (n) => (v.depth = n), 0.5, 0.5);
-      field('轉角 °', () => v.rotationDeg, (n) => (v.rotationDeg = n), 1);
-      field('起始層', () => v.baseFloor, (n) => (v.baseFloor = Math.round(n)), 1, 0);
-      field('層數', () => v.floors, (n) => (v.floors = Math.round(n)), 1, 1);
+      field('East m', () => v.cx - cx, (n) => (v.cx = cx + n), 0.5);
+      field('North m', () => v.cy + cz, (n) => (v.cy = n - cz), 0.5);
+      field('Width m', () => v.width, (n) => (v.width = n), 0.5, 0.5);
+      field('Depth m', () => v.depth, (n) => (v.depth = n), 0.5, 0.5);
+      field('Rotation °', () => v.rotationDeg, (n) => (v.rotationDeg = n), 1);
+      field('Base floor', () => v.baseFloor, (n) => (v.baseFloor = Math.round(n)), 1, 0);
+      field('Floors', () => v.floors, (n) => (v.floors = Math.round(n)), 1, 1);
       dup.addEventListener('click', () => {
         this.volumes.splice(idx + 1, 0, { ...v, id: newVolumeId(), name: `${v.name}′`, cx: v.cx + 2, cy: v.cy - 2 });
         this.renderList();
@@ -261,7 +261,7 @@ export class DesignPanel {
     try {
       massing = await buildMassing(this.volumes, storey);
     } catch (e) {
-      this.metricsBox.replaceChildren(el('p', 'text-rose-400', `量體錯誤：${e instanceof Error ? e.message : String(e)}`));
+      this.metricsBox.replaceChildren(el('p', 'text-rose-400', `Massing error: ${e instanceof Error ? e.message : String(e)}`));
       return;
     }
     if (token !== this.token) return;
@@ -358,23 +358,23 @@ export class DesignPanel {
     const fmt = (v: number) => Math.round(v).toLocaleString('en-US');
     const ok = (good: boolean) => (good ? 'text-emerald-300' : 'text-rose-400');
     const out: HTMLElement[] = [];
-    out.push(el('p', 'font-medium text-neutral-200', `延床 ${fmt(m.gfa)} m²・${m.storeys} 層・最高 ${m.height.toFixed(1)} m`));
+    out.push(el('p', 'font-medium text-neutral-200', `Gross floor area ${fmt(m.gfa)} m², ${m.storeys} storeys, max height ${m.height.toFixed(1)} m`));
     if (env) {
       const coverLimit = (env.coverageArea / env.siteArea) * 100;
       const farLimit = (env.farArea / env.siteArea) * 100;
-      out.push(el('p', ok(m.coverage <= coverLimit + 1e-6), `建蔽率 ${m.coverage.toFixed(1)}%（上限 ${coverLimit.toFixed(0)}%）`));
-      out.push(el('p', ok(m.far <= farLimit + 1e-6), `容積率 ${m.far.toFixed(1)}%（上限 ${farLimit.toFixed(0)}%，剩餘 ${fmt(Math.max(0, env.farArea - m.gfa))} m²）`));
-      out.push(el('p', ok((m.overflow ?? 0) < 0.5), m.overflow && m.overflow >= 0.5 ? `超出法規量體 ${fmt(m.overflow)} m³（紅色部分）` : '在法規量體內'));
+      out.push(el('p', ok(m.coverage <= coverLimit + 1e-6), `Building coverage ratio ${m.coverage.toFixed(1)}% (limit ${coverLimit.toFixed(0)}%)`));
+      out.push(el('p', ok(m.far <= farLimit + 1e-6), `Floor area ratio ${m.far.toFixed(1)}% (limit ${farLimit.toFixed(0)}%, ${fmt(Math.max(0, env.farArea - m.gfa))} m² remaining)`));
+      out.push(el('p', ok((m.overflow ?? 0) < 0.5), m.overflow && m.overflow >= 0.5 ? `Exceeds the zoning envelope by ${fmt(m.overflow)} m³ (red)` : 'Within the zoning envelope'));
     } else {
-      out.push(el('p', 'text-amber-300', '尚未生成法規量體：建蔽率、容積率、斜線無從比較。'));
+      out.push(el('p', 'text-amber-300', 'No zoning envelope yet: building coverage ratio, floor area ratio and setback planes cannot be compared.'));
     }
     if (m.shadowPass !== null && m.shadowMax) {
-      out.push(el('p', ok(m.shadowPass), `日影規制：${m.shadowPass ? '符合' : '不符合'}（5–10 m 最長 ${m.shadowMax[0].toFixed(2)} h，10 m 以上 ${m.shadowMax[1].toFixed(2)} h）`));
-      out.push(el('p', 'text-neutral-400', `與現況相比，鄰地日影多 1 h 以上：${fmt(m.shadowMore ?? 0)} m²，少 1 h 以上：${fmt(m.shadowLess ?? 0)} m²`));
+      out.push(el('p', ok(m.shadowPass), `Shadow regulation: ${m.shadowPass ? 'pass' : 'fail'} (5-10 m max ${m.shadowMax[0].toFixed(2)} h, beyond 10 m max ${m.shadowMax[1].toFixed(2)} h)`));
+      out.push(el('p', 'text-neutral-400', `Versus existing buildings: ${fmt(m.shadowMore ?? 0)} m² of neighbouring land gets 1 h or more extra shadow, ${fmt(m.shadowLess ?? 0)} m² gets 1 h or more less`));
     } else if (done && this.liveShadow.checked) {
-      out.push(el('p', 'text-neutral-500', '日影：此用途地域不適用，或日影分頁尚未設定。'));
+      out.push(el('p', 'text-neutral-500', 'Shadow: not applicable in this use district, or the Shadow tab is not set up yet.'));
     } else if (!done) {
-      out.push(el('p', 'text-neutral-500', '日影計算中…'));
+      out.push(el('p', 'text-neutral-500', 'Computing shadow...'));
     }
     const plates = el('p', 'font-mono text-[11px] text-neutral-500');
     plates.textContent = massing.floorAreas.map((a, k) => `${k + 1}F ${fmt(a)}`).join('  ');
@@ -385,19 +385,19 @@ export class DesignPanel {
   private saveScheme(): void {
     if (!this.last) return;
     const letter = String.fromCharCode(65 + this.schemes.length);
-    this.schemes.push({ name: `方案 ${letter}`, volumes: this.volumes.map((v) => ({ ...v })), metrics: { ...this.last } });
+    this.schemes.push({ name: `Scheme ${letter}`, volumes: this.volumes.map((v) => ({ ...v })), metrics: { ...this.last } });
     this.renderSchemes();
   }
 
   private renderSchemes(): void {
     this.schemesBox.replaceChildren();
     if (this.schemes.length === 0) {
-      this.schemesBox.append(el('p', 'text-neutral-500', '還沒有存下的方案。'));
+      this.schemesBox.append(el('p', 'text-neutral-500', 'No saved schemes yet.'));
       return;
     }
     const table = el('table', 'w-full text-[11px]');
     const head = el('tr', 'text-left text-neutral-500');
-    for (const h of ['', '延床', '容積', '建蔽', '高', '超出', '日影', '鄰地+1h', '']) head.append(el('th', 'pr-1 font-normal', h));
+    for (const h of ['', 'GFA', 'FAR', 'BCR', 'Height', 'Over', 'Shadow', 'Nbr +1 h', '']) head.append(el('th', 'pr-1 font-normal', h));
     table.append(head);
     const fmt = (v: number) => Math.round(v).toLocaleString('en-US');
     this.schemes.forEach((s, idx) => {
@@ -409,20 +409,20 @@ export class DesignPanel {
         `${m.far.toFixed(0)}%`,
         `${m.coverage.toFixed(0)}%`,
         `${m.height.toFixed(1)}`,
-        m.overflow === null ? '–' : fmt(m.overflow),
-        m.shadowPass === null ? '–' : m.shadowPass ? '○' : '×',
-        m.shadowMore === null ? '–' : fmt(m.shadowMore),
+        m.overflow === null ? '-' : fmt(m.overflow),
+        m.shadowPass === null ? '-' : m.shadowPass ? 'pass' : 'fail',
+        m.shadowMore === null ? '-' : fmt(m.shadowMore),
       ];
       for (const c of cells) tr.append(el('td', 'pr-1', c));
       const td = el('td', '');
-      const load = el('button', 'underline', '載入');
+      const load = el('button', 'underline', 'Load');
       load.type = 'button';
       load.addEventListener('click', () => {
         this.volumes = s.volumes.map((v) => ({ ...v, id: newVolumeId() }));
         this.renderList();
         this.schedule();
       });
-      const del = el('button', 'ml-1 underline text-neutral-500', '刪');
+      const del = el('button', 'ml-1 underline text-neutral-500', 'Delete');
       del.type = 'button';
       del.addEventListener('click', () => {
         this.schemes.splice(idx, 1);

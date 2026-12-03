@@ -187,7 +187,7 @@ export class DrawController {
           { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: this.dragStart } },
         ],
       });
-      siteStore.getState().setHint(`半徑 ${Math.round(r)} m`);
+      siteStore.getState().setHint(`Radius ${Math.round(r)} m`);
     } else if (this.tool === 'polygon' && this.vertices.length > 0) {
       this.cursor = p;
       this.renderPolygonDraft();
@@ -248,7 +248,7 @@ export class DrawController {
 
   private closePolygon(): void {
     if (this.vertices.length < 3) {
-      siteStore.getState().setHint('多邊形至少需要 3 個頂點');
+      siteStore.getState().setHint('A polygon needs at least 3 vertices');
       return;
     }
     this.finish({ kind: 'polygon', ring: [...this.vertices] });

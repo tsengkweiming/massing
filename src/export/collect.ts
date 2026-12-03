@@ -1,6 +1,7 @@
 /** Build an ExportModel from the 3D view's current state. */
 
 import { buildingRings } from '@/data/plateau/pack';
+import { usageLabelEn } from '@/data/plateau/usage-en';
 import type { SiteScene } from '@/scene/site-scene';
 import { buildBuildingGeometry } from '@/scene/building-geometry';
 import { buildingCentroid, packLocalToLonLat } from '@/scene/site-frame';
@@ -37,11 +38,11 @@ export function collectExportModel(scene: SiteScene, opts: CollectOptions): Expo
   };
 
   // Site boundary and roads.
-  const site = layer('基地', 'SITE', [232, 89, 12]);
+  const site = layer('Site', 'SITE', [232, 89, 12]);
   const ring = scene.siteLocal;
   site.polylines.push([...ring, ring[0]].map(([x, z]) => en(x, 0, z)));
   if (scene.results.roads?.length) {
-    const roads = layer('道路', 'ROAD', [37, 99, 235]);
+    const roads = layer('Roads', 'ROAD', [37, 99, 235]);
     for (const r of scene.results.roads) {
       const tx = r.b[0] - r.a[0];
       const ty = r.b[1] - r.a[1];
@@ -57,8 +58,8 @@ export function collectExportModel(scene: SiteScene, opts: CollectOptions): Expo
   // Buildings: one mesh per building with its PLATEAU attributes.
   const built = buildBuildingGeometry(pack);
   const all = built.geometry.getAttribute('position').array as Float32Array;
-  const context = layer('周邊建物', 'CONTEXT', [170, 176, 186]);
-  const onSite = layer('基地內現有建物', 'CONTEXT_ONSITE', [232, 150, 90]);
+  const context = layer('Surrounding buildings', 'CONTEXT', [170, 176, 186]);
+  const onSite = layer('Existing buildings on site', 'CONTEXT_ONSITE', [232, 150, 90]);
   const rows: (string | number)[][] = [];
   const [cx, cz] = scene.siteCenter;
   for (let i = 0; i < pack.count; i++) {
@@ -67,30 +68,30 @@ export function collectExportModel(scene: SiteScene, opts: CollectOptions): Expo
     const t0 = built.buildingTriangleStart[i];
     const t1 = built.buildingTriangleStart[i + 1];
     if (t1 <= t0) continue;
-    const usage = pack.usage[i] ? (meta.usageLabels?.[String(pack.usage[i])] ?? String(pack.usage[i])) : '';
+    const usage = pack.usage[i] ? usageLabelEn(pack.usage[i]) : '';
     const attributes: Record<string, string> = {
       'gml:id': pack.id(i),
-      用途: usage,
-      'LOD1高さ_m': Number.isFinite(pack.heightLod1[i]) ? pack.heightLod1[i].toFixed(2) : '',
-      '計測高さ_m': Number.isFinite(pack.measuredHeight[i]) ? pack.measuredHeight[i].toFixed(2) : '',
-      地上階数: pack.storeysAbove[i] >= 0 ? String(pack.storeysAbove[i]) : '',
+      usage,
+      height_lod1_m: Number.isFinite(pack.heightLod1[i]) ? pack.heightLod1[i].toFixed(2) : '',
+      measured_height_m: Number.isFinite(pack.measuredHeight[i]) ? pack.measuredHeight[i].toFixed(2) : '',
+      storeys: pack.storeysAbove[i] >= 0 ? String(pack.storeysAbove[i]) : '',
       LOD: pack.trng[i + 1] > pack.trng[i] ? 'LOD2' : 'LOD1',
     };
     const mesh: ExportMesh = { positions: sceneToEN(all.subarray(9 * t0, 9 * t1), offset), name: pack.id(i), attributes };
     (scene.onSite.has(i) ? onSite : context).meshes.push(mesh);
     const [lon, lat] = packLocalToLonLat(pack, bx, bz);
-    rows.push([pack.id(i), usage, attributes['LOD1高さ_m'], attributes['計測高さ_m'], attributes['地上階数'], attributes['LOD'], scene.onSite.has(i) ? 1 : 0, +lon.toFixed(7), +lat.toFixed(7), buildingRings(pack, i).length]);
+    rows.push([pack.id(i), usage, attributes['height_lod1_m'], attributes['measured_height_m'], attributes['storeys'], attributes['LOD'], scene.onSite.has(i) ? 1 : 0, +lon.toFixed(7), +lat.toFixed(7), buildingRings(pack, i).length]);
   }
   built.geometry.dispose();
 
   if (scene.envelope) {
-    layer('法規量體', 'ENVELOPE', [20, 184, 166]).meshes.push({ positions: sceneToEN(scene.envelope.positions, offset), name: '法規量體' });
+    layer('Zoning envelope', 'ENVELOPE', [20, 184, 166]).meshes.push({ positions: sceneToEN(scene.envelope.positions, offset), name: 'Zoning envelope' });
     (scene.results.envelopeParts ?? []).forEach((p, k) => {
-      layer(`法規削減-${p.label}`, `ENVELOPE_CUT_${k + 1}`, [239, 68, 68]).meshes.push({ positions: sceneToEN(p.positions, offset), name: p.label });
+      layer(`Envelope cut - ${p.label}`, `ENVELOPE_CUT_${k + 1}`, [239, 68, 68]).meshes.push({ positions: sceneToEN(p.positions, offset), name: p.label });
     });
   }
   if (scene.massing?.positions.length) {
-    layer('設計量體', 'DESIGN', [241, 233, 218]).meshes.push({ positions: sceneToEN(scene.massing.positions, offset), name: '設計量體' });
+    layer('Design massing', 'DESIGN', [241, 233, 218]).meshes.push({ positions: sceneToEN(scene.massing.positions, offset), name: 'Design massing' });
   }
 
   const tables: ExportModel['tables'] = [
@@ -100,7 +101,7 @@ export function collectExportModel(scene: SiteScene, opts: CollectOptions): Expo
   const shadow = scene.results.shadow;
   if (shadow) {
     const { grid, hours, over, band } = shadow;
-    layer('日影時數', 'SHADOW', [99, 70, 180]).meshes.push(
+    layer('Shadow hours', 'SHADOW', [99, 70, 180]).meshes.push(
       gridMesh(
         grid.nx,
         grid.nz,
@@ -128,7 +129,7 @@ export function collectExportModel(scene: SiteScene, opts: CollectOptions): Expo
   const wind = scene.results.wind;
   if (wind) {
     const { domain, ratio, u10 } = wind;
-    layer('行人風 1.5m', 'WIND', [40, 170, 200]).meshes.push(
+    layer('Pedestrian wind 1.5 m', 'WIND', [40, 170, 200]).meshes.push(
       gridMesh(
         domain.nx,
         domain.nz,
@@ -162,7 +163,7 @@ export function collectExportModel(scene: SiteScene, opts: CollectOptions): Expo
     crs: pack.crs,
     origin: { ...pack.origin },
     offset,
-    attribution: `${scene.loaded.meta.license ?? '出典：国土交通省 Project PLATEAU（CC BY 4.0）'}。法規解讀未經建築師校對。`,
+    attribution: `${scene.loaded.meta.license ?? 'Source: MLIT Project PLATEAU (CC BY 4.0)'}. Zoning interpretation has not been reviewed by an architect.`,
     createdAt: new Date().toISOString(),
     layers: layers.filter((l) => l.meshes.length || l.polylines.length),
     tables,

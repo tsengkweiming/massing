@@ -29,9 +29,9 @@ export interface SiteState {
 
 export const TOOL_HINTS: Readonly<Record<Tool, string | null>> = {
   none: null,
-  rect: '按住拖曳畫出方形，Esc 取消',
-  circle: '在中心按下，拖曳決定半徑，Esc 取消',
-  polygon: '點擊加入頂點，雙擊或點回第一點完成，Backspace 刪上一點，Esc 取消',
+  rect: 'Press and drag to draw a rectangle. Esc cancels.',
+  circle: 'Press at the center and drag to set the radius. Esc cancels.',
+  polygon: 'Click to add vertices. Double-click or click the first point to finish. Backspace removes the last point, Esc cancels.',
 };
 
 export const siteStore = createStore<SiteState>()((set) => ({

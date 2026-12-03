@@ -13,10 +13,10 @@ import type { Country } from './crs';
 export type LayerKey = 'buildings' | 'zoning' | 'roads' | 'terrain';
 
 export const LAYER_LABELS: Readonly<Record<LayerKey, string>> = {
-  buildings: '建物',
-  zoning: '用途地域／使用分區',
-  roads: '道路與路寬',
-  terrain: '地形',
+  buildings: 'Buildings',
+  zoning: 'Use districts / land-use zones',
+  roads: 'Roads and road widths',
+  terrain: 'Terrain',
 };
 
 export const LAYER_KEYS: readonly LayerKey[] = ['buildings', 'zoning', 'roads', 'terrain'];

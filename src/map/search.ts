@@ -21,7 +21,7 @@ const SEARCH_BBOX = '118,20,154,46';
 
 export interface SearchResult {
   label: string;
-  /** Short feature type in Chinese (車站, 建物, 道路...), empty when unknown. */
+  /** Short feature type (Station, Building, Road...), empty when unknown. */
   kind: string;
   detail: string;
   center: LonLat;
@@ -39,21 +39,21 @@ const str = (v: unknown): string => (typeof v === 'string' ? v : '');
 
 /** OSM key/value -> short type label, so same-name results can be told apart. */
 export function featureKind(osmKey: string, osmValue: string): string {
-  if (osmKey === 'railway' && ['station', 'stop', 'halt', 'subway_entrance'].includes(osmValue)) return '車站';
-  if (osmKey === 'public_transport') return '車站';
+  if (osmKey === 'railway' && ['station', 'stop', 'halt', 'subway_entrance'].includes(osmValue)) return 'Station';
+  if (osmKey === 'public_transport') return 'Station';
   if (osmKey === 'highway') {
-    if (osmValue === 'bus_stop') return '公車站';
-    if (['footway', 'steps', 'path', 'pedestrian', 'corridor', 'cycleway'].includes(osmValue)) return '步道';
-    return '道路';
+    if (osmValue === 'bus_stop') return 'Bus stop';
+    if (['footway', 'steps', 'path', 'pedestrian', 'corridor', 'cycleway'].includes(osmValue)) return 'Footpath';
+    return 'Road';
   }
-  if (osmKey === 'building') return '建物';
-  if (osmKey === 'place') return '地名';
-  if (osmKey === 'boundary') return '行政區';
-  if (osmKey === 'amenity') return '設施';
-  if (osmKey === 'shop') return '商店';
-  if (osmKey === 'leisure' || osmKey === 'park') return '公園';
-  if (osmKey === 'landuse') return '土地使用';
-  if (osmKey === 'tourism' || osmKey === 'historic') return '景點';
+  if (osmKey === 'building') return 'Building';
+  if (osmKey === 'place') return 'Place';
+  if (osmKey === 'boundary') return 'District';
+  if (osmKey === 'amenity') return 'Amenity';
+  if (osmKey === 'shop') return 'Shop';
+  if (osmKey === 'leisure' || osmKey === 'park') return 'Park';
+  if (osmKey === 'landuse') return 'Land use';
+  if (osmKey === 'tourism' || osmKey === 'historic') return 'Attraction';
   return '';
 }
 
@@ -70,7 +70,7 @@ export function mapPhotonFeature(f: PhotonFeature): SearchResult | null {
   if (!name) return null;
   const detail = [str(p['district']), str(p['city']), str(p['county']), str(p['state']), str(p['country'])]
     .filter((s, i, arr) => s && s !== name && arr.indexOf(s) === i)
-    .join('、');
+    .join(', ');
 
   const result: SearchResult = {
     label: name,
@@ -104,7 +104,7 @@ export async function searchPlaces(query: string, opts: SearchOptions = {}): Pro
     return [
       {
         label: `${coords.lat.toFixed(6)}, ${coords.lon.toFixed(6)}`,
-        kind: '座標',
+        kind: 'Coordinates',
         detail: '',
         center: [coords.lon, coords.lat],
         source: 'coordinates',
@@ -117,15 +117,16 @@ export async function searchPlaces(query: string, opts: SearchOptions = {}): Pro
   url.searchParams.set('q', q);
   url.searchParams.set('limit', String(opts.limit ?? 8));
   url.searchParams.set('bbox', SEARCH_BBOX);
-  // Without lang, Photon follows the browser Accept-Language and returns English
-  // names; "default" returns the local name tag (東京駅, 臺北車站).
-  url.searchParams.set('lang', 'default');
+  // The UI is English-only (docs/ui-glossary.md): ask for English names. Photon
+  // falls back to the local name tag when a place has no name:en, so some
+  // Japanese / Chinese names can still appear; queries in any script still match.
+  url.searchParams.set('lang', 'en');
   if (opts.near) {
     url.searchParams.set('lon', opts.near[0].toFixed(3));
     url.searchParams.set('lat', opts.near[1].toFixed(3));
   }
   const res = await fetch(url, opts.signal ? { signal: opts.signal } : {});
-  if (!res.ok) throw new Error(`搜尋服務回應 ${res.status}`);
+  if (!res.ok) throw new Error(`Search service returned HTTP ${res.status}`);
   const data = (await res.json()) as { features?: PhotonFeature[] };
   return dedupeResults(
     (data.features ?? []).map(mapPhotonFeature).filter((r): r is SearchResult => r !== null),

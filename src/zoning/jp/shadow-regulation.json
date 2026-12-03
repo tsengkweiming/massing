@@ -4,7 +4,8 @@
   "groups": {
     "lowRise": {
       "zones": [1, 2, 8],
-      "target": "軒の高さが 7 m を超える建築物、または地階を除く階数が 3 以上の建築物",
+      "target": "buildings with an eave height over 7 m, or with 3 or more storeys excluding basements",
+      "targetJa": "軒の高さが 7 m を超える建築物、または地階を除く階数が 3 以上の建築物",
       "targetEaveHeight": 7,
       "targetStoreys": 3,
       "measureHeights": [1.5],
@@ -12,14 +13,16 @@
     },
     "midRise": {
       "zones": [3, 4],
-      "target": "高さが 10 m を超える建築物",
+      "target": "buildings taller than 10 m",
+      "targetJa": "高さが 10 m を超える建築物",
       "targetHeight": 10,
       "measureHeights": [4, 6.5],
       "classes": { "1": { "near": 3, "far": 2 }, "2": { "near": 4, "far": 2.5 }, "3": { "near": 5, "far": 3 } }
     },
     "residentialMixed": {
       "zones": [5, 6, 7, 9, 11],
-      "target": "高さが 10 m を超える建築物",
+      "target": "buildings taller than 10 m",
+      "targetJa": "高さが 10 m を超える建築物",
       "targetHeight": 10,
       "measureHeights": [4, 6.5],
       "classes": { "1": { "near": 4, "far": 2.5 }, "2": { "near": 5, "far": 3 } }

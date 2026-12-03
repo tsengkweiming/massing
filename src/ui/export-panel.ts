@@ -40,22 +40,22 @@ export class ExportPanel {
     this.radius.value = '200';
     this.radius.step = '50';
     const rRow = el('label', 'flex items-center gap-2');
-    rRow.append(el('span', 'text-neutral-400', '周邊建物半徑 m'), this.radius);
+    rRow.append(el('span', 'text-neutral-400', 'Surrounding buildings radius m'), this.radius);
     this.absolute = el('input');
     this.absolute.type = 'checkbox';
     const aRow = el('label', 'flex items-center gap-2');
-    aRow.append(this.absolute, el('span', '', '用平面直角座標（絕對座標，預設為資料包原點的局部座標）'));
+    aRow.append(this.absolute, el('span', '', 'Use absolute projected coordinates (default: local coordinates from the data pack origin)'));
     const buttons = el('div', 'grid grid-cols-2 gap-2');
     const mk = (label: string, fn: () => unknown) => {
       const b = el('button', BUTTON, label);
       b.type = 'button';
       b.addEventListener('click', async () => {
         b.disabled = true;
-        this.status.textContent = `${label}：產生中…`;
+        this.status.textContent = `${label}: generating...`;
         try {
           await fn();
         } catch (e) {
-          this.status.textContent = `${label} 失敗：${e instanceof Error ? e.message : String(e)}`;
+          this.status.textContent = `${label} failed: ${e instanceof Error ? e.message : String(e)}`;
         } finally {
           b.disabled = false;
         }
@@ -64,20 +64,20 @@ export class ExportPanel {
     };
     mk('Rhino .3dm', () => this.export3dm());
     mk('glTF .glb', () => this.exportGlb());
-    mk('DXF（R12）', () => this.exportDxf());
-    mk('建物 CSV', () => this.exportCsv('buildings'));
-    mk('日影 CSV', () => this.exportCsv('shadow-hours'));
-    mk('行人風 CSV', () => this.exportCsv('wind-1.5m'));
+    mk('DXF (R12)', () => this.exportDxf());
+    mk('Buildings CSV', () => this.exportCsv('buildings'));
+    mk('Shadow CSV', () => this.exportCsv('shadow-hours'));
+    mk('Pedestrian wind CSV', () => this.exportCsv('wind-1.5m'));
     this.status = el('p', 'text-neutral-400');
     this.summary = el('div', 'flex flex-col gap-0.5 text-neutral-400');
     this.root.append(
-      el('p', 'text-sm font-semibold text-neutral-100', '匯出到建築工作流'),
+      el('p', 'text-sm font-semibold text-neutral-100', 'Export to architectural workflow'),
       rRow,
       aRow,
       buttons,
       this.status,
       this.summary,
-      el('p', 'text-neutral-500', '單位公尺，Z 軸朝上。座標系與原點寫在 3dm 的文件字串、DXF 的註解。CSV 附經緯度，可直接進 Grasshopper。只會匯出其他分頁已經算好的結果。'),
+      el('p', 'text-neutral-500', 'Units are metres, Z up. The CRS and origin are written to the 3dm document strings and the DXF comments. CSVs include longitude and latitude and can go straight into Grasshopper. Only results already computed in the other tabs are exported.'),
     );
     host.append(this.root);
     this.radius.addEventListener('input', () => this.renderSummary());
@@ -91,7 +91,7 @@ export class ExportPanel {
   renderSummary(): void {
     const m = this.model();
     this.summary.replaceChildren(
-      ...m.layers.map((l) => el('p', '', `${l.name}：${l.meshes.length ? `${l.meshes.length} 個網格` : ''}${l.polylines.length ? ` ${l.polylines.length} 條線` : ''}`)),
+      ...m.layers.map((l) => el('p', '', `${l.name}: ${l.meshes.length ? `${l.meshes.length} meshes` : ''}${l.polylines.length ? ` ${l.polylines.length} lines` : ''}`)),
     );
   }
 
@@ -103,7 +103,7 @@ export class ExportPanel {
     const { to3dm } = await import('@/export/rhino');
     const bytes = await to3dm(this.model());
     download(`${this.stem()}.3dm`, bytes as Uint8Array<ArrayBuffer>, 'application/octet-stream');
-    this.status.textContent = `已產生 ${this.stem()}.3dm（${(bytes.length / 1e6).toFixed(2)} MB）`;
+    this.status.textContent = `Created ${this.stem()}.3dm (${(bytes.length / 1e6).toFixed(2)} MB)`;
     return bytes;
   }
 
@@ -111,26 +111,26 @@ export class ExportPanel {
     const { toGlb } = await import('@/export/gltf');
     const buf = await toGlb(this.model());
     download(`${this.stem()}.glb`, buf, 'model/gltf-binary');
-    this.status.textContent = `已產生 ${this.stem()}.glb（${(buf.byteLength / 1e6).toFixed(2)} MB）`;
+    this.status.textContent = `Created ${this.stem()}.glb (${(buf.byteLength / 1e6).toFixed(2)} MB)`;
     return buf;
   }
 
   exportDxf(): string {
     const text = toDxf(this.model());
     download(`${this.stem()}.dxf`, text, 'application/dxf');
-    this.status.textContent = `已產生 ${this.stem()}.dxf（${(text.length / 1e6).toFixed(2)} MB）`;
+    this.status.textContent = `Created ${this.stem()}.dxf (${(text.length / 1e6).toFixed(2)} MB)`;
     return text;
   }
 
   exportCsv(name: string): string | null {
     const t = this.model().tables.find((x) => x.name === name);
     if (!t) {
-      this.status.textContent = name === 'buildings' ? '沒有建物資料' : '還沒有計算結果：請先在對應分頁計算';
+      this.status.textContent = name === 'buildings' ? 'No building data' : 'No results yet: run the calculation in the corresponding tab first';
       return null;
     }
     const text = toCsv(t.header, t.rows);
     download(`${this.stem()}-${name}.csv`, text, 'text/csv');
-    this.status.textContent = `已產生 ${this.stem()}-${name}.csv（${t.rows.length.toLocaleString('en-US')} 列）`;
+    this.status.textContent = `Created ${this.stem()}-${name}.csv (${t.rows.length.toLocaleString('en-US')} rows)`;
     return text;
   }
 }

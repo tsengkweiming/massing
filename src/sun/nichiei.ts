@@ -21,7 +21,10 @@ export type ShadowClass = '1' | '2' | '3';
 
 export interface ShadowGroup {
   id: string;
+  /** English description of the buildings the regulation applies to (shown in the UI). */
   target: string;
+  /** Original 別表第4 wording, kept for legal review. */
+  targetJa?: string;
   targetEaveHeight?: number;
   targetStoreys?: number;
   targetHeight?: number;

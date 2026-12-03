@@ -2,7 +2,7 @@
   "format": "massing-building-pack",
   "formatVersion": 1,
   "id": "nishihara",
-  "name": "渋谷区西原 500 m（PLATEAU 2025）",
+  "name": "Nishihara, Shibuya 500 m (PLATEAU 2025)",
   "country": "JP",
   "createdAt": "2026-11-30T12:34:36+00:00",
   "crs": "EPSG:6677",
@@ -20,7 +20,7 @@
     139.6852921,
     35.6785718
   ],
-  "radius": 500.0,
+  "radius": 500,
   "source": {
     "name": "Project PLATEAU",
     "cityCode": "13113",
@@ -34,7 +34,7 @@
       "53394514_bldg_6697_op.gml"
     ]
   },
-  "license": "CC BY 4.0 相容（PLATEAU Policy）；出典：国土交通省 Project PLATEAU",
+  "license": "Source: MLIT Project PLATEAU (CC BY 4.0 compatible, PLATEAU Policy)",
   "usageLabels": {
     "401": "業務施設",
     "402": "商業施設",

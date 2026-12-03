@@ -28,12 +28,12 @@ function ringArea(ring: LonLat[]): number {
 }
 
 function pickLargest(polygons: Position[][][], warnings: string[]): LonLat[] {
-  if (polygons.length === 0) throw new Error('檔案裡沒有 Polygon 或 MultiPolygon');
-  if (polygons.length > 1) warnings.push(`檔案含 ${polygons.length} 個多邊形，只取面積最大者`);
+  if (polygons.length === 0) throw new Error('The file contains no Polygon or MultiPolygon');
+  if (polygons.length > 1) warnings.push(`The file contains ${polygons.length} polygons; only the largest one is used`);
   let best: LonLat[] = [];
   let bestArea = -1;
   for (const poly of polygons) {
-    if (poly.length > 1) warnings.push('多邊形的內環（洞）已忽略');
+    if (poly.length > 1) warnings.push('Polygon inner rings (holes) were ignored');
     const outer = poly[0];
     if (!outer) continue;
     const ring = toRing(outer);
@@ -75,7 +75,7 @@ export function parseGeoJson(text: string): ImportResult {
   try {
     data = JSON.parse(text);
   } catch {
-    throw new Error('不是有效的 JSON');
+    throw new Error('Not valid JSON');
   }
   const warnings: string[] = [];
   const polygons: Position[][][] = [];
@@ -85,7 +85,7 @@ export function parseGeoJson(text: string): ImportResult {
   if (crs && !/CRS84|4326/.test(crs)) {
     // RFC 7946 GeoJSON is always WGS84 lon/lat. Old files may declare a
     // projected CRS; we do not reproject them silently.
-    throw new Error(`GeoJSON 宣告了座標系 ${crs}，請先轉成 WGS84（EPSG:4326）`);
+    throw new Error(`The GeoJSON declares coordinate system ${crs}; convert it to WGS84 (EPSG:4326) first`);
   }
   return finish(ring, warnings);
 }
@@ -119,10 +119,10 @@ export function parseKml(text: string): ImportResult {
 }
 
 function finish(ring: LonLat[], warnings: string[]): ImportResult {
-  if (ring.length < 3) throw new Error('多邊形至少需要 3 個頂點');
+  if (ring.length < 3) throw new Error('A polygon needs at least 3 vertices');
   for (const [lon, lat] of ring) {
     if (!Number.isFinite(lon) || !Number.isFinite(lat) || Math.abs(lat) > 90 || Math.abs(lon) > 180) {
-      throw new Error('座標超出經緯度範圍，檔案可能不是 WGS84');
+      throw new Error('Coordinates are outside the longitude/latitude range; the file may not be WGS84');
     }
   }
   return { ring, warnings: [...new Set(warnings)] };

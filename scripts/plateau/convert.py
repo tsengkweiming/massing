@@ -29,7 +29,7 @@ from citygml import iter_buildings, read_usage_codelist
 from crs_jp import is_multi_zone_prefecture, lonlat_to_zone, zone_epsg, zone_for_city_code
 
 REPO = Path(__file__).resolve().parents[2]
-LICENSE = "CC BY 4.0 相容（PLATEAU Policy）；出典：国土交通省 Project PLATEAU"
+LICENSE = "Source: MLIT Project PLATEAU (CC BY 4.0 compatible, PLATEAU Policy)"  # 出典：国土交通省 Project PLATEAU
 
 
 def _collect_inputs(paths: list[Path]) -> tuple[list[Path], dict]:
@@ -217,9 +217,9 @@ def main(argv: list[str] | None = None) -> int:
         lod = "LOD1+LOD2" if stats["lod2Buildings"] else "LOD1"
         notes = []
         if meta["stats"]["missingYear"] == stats["buildings"]:
-            notes.append("無建築年")
+            notes.append("No construction years")
         if meta["stats"]["missingStoreys"]:
-            notes.append(f"{meta['stats']['missingStoreys']} 棟樓層數不明")
+            notes.append(f"{meta['stats']['missingStoreys']} buildings without storey count")
         update_coverage(
             args.coverage,
             {
@@ -230,9 +230,9 @@ def main(argv: list[str] | None = None) -> int:
                 "path": out_dir.resolve().relative_to(args.coverage.parent.resolve()).as_posix() + "/",
                 "layers": {
                     "buildings": {
-                        "source": f"PLATEAU {year or ''} {lod}（{stats['buildings']} 棟）".replace("  ", " "),
-                        "license": "出典：国土交通省 Project PLATEAU（CC BY 4.0）",
-                        **({"note": "、".join(notes)} if notes else {}),
+                        "source": f"PLATEAU {year or ''} {lod} ({stats['buildings']} buildings)".replace("  ", " "),
+                        "license": "Source: MLIT Project PLATEAU (CC BY 4.0)",
+                        **({"note": "; ".join(notes)} if notes else {}),
                     }
                 },
             },

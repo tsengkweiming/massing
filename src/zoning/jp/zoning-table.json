@@ -2,59 +2,59 @@
   "_source": "建築基準法（昭和25年法律第201号）第52条・第53条・第55条・第56条・別表第3。東京都高度地区は東京都都市計画（23区）の高度地区の定め。",
   "_note": "Parameters only; the geometry lives in src/zoning/jp/rules.ts. Codes follow PLATEAU Common_districtsAndZonesType (1-13).",
   "categories": {
-    "lowRise": "低層住居系（第1種・第2種低層住居専用地域、田園住居地域）",
-    "midRise": "中高層住居系（第1種・第2種中高層住居専用地域）",
-    "residential": "住居系（第1種・第2種住居地域、準住居地域）",
-    "commercial": "商業系（近隣商業地域、商業地域）",
-    "industrial": "工業系（準工業地域、工業地域、工業専用地域）"
+    "lowRise": { "name": "Low-rise residential (Category I and II exclusively low-rise residential zones, rural residential zone)", "nameJa": "低層住居系（第1種・第2種低層住居専用地域、田園住居地域）" },
+    "midRise": { "name": "Medium-high residential (Category I and II exclusively medium-high residential zones)", "nameJa": "中高層住居系（第1種・第2種中高層住居専用地域）" },
+    "residential": { "name": "Residential (Category I and II residential zones, quasi-residential zone)", "nameJa": "住居系（第1種・第2種住居地域、準住居地域）" },
+    "commercial": { "name": "Commercial (neighborhood commercial zone, commercial zone)", "nameJa": "商業系（近隣商業地域、商業地域）" },
+    "industrial": { "name": "Industrial (quasi-industrial zone, industrial zone, exclusively industrial zone)", "nameJa": "工業系（準工業地域、工業地域、工業専用地域）" }
   },
   "zones": {
-    "1": { "name": "第1種低層住居専用地域", "category": "lowRise" },
-    "2": { "name": "第2種低層住居専用地域", "category": "lowRise" },
-    "3": { "name": "第1種中高層住居専用地域", "category": "midRise" },
-    "4": { "name": "第2種中高層住居専用地域", "category": "midRise" },
-    "5": { "name": "第1種住居地域", "category": "residential" },
-    "6": { "name": "第2種住居地域", "category": "residential" },
-    "7": { "name": "準住居地域", "category": "residential" },
-    "8": { "name": "田園住居地域", "category": "lowRise" },
-    "9": { "name": "近隣商業地域", "category": "commercial" },
-    "10": { "name": "商業地域", "category": "commercial" },
-    "11": { "name": "準工業地域", "category": "industrial" },
-    "12": { "name": "工業地域", "category": "industrial" },
-    "13": { "name": "工業専用地域", "category": "industrial" }
+    "1": { "name": "Category I exclusively low-rise residential zone", "nameJa": "第1種低層住居専用地域", "category": "lowRise" },
+    "2": { "name": "Category II exclusively low-rise residential zone", "nameJa": "第2種低層住居専用地域", "category": "lowRise" },
+    "3": { "name": "Category I exclusively medium-high residential zone", "nameJa": "第1種中高層住居専用地域", "category": "midRise" },
+    "4": { "name": "Category II exclusively medium-high residential zone", "nameJa": "第2種中高層住居専用地域", "category": "midRise" },
+    "5": { "name": "Category I residential zone", "nameJa": "第1種住居地域", "category": "residential" },
+    "6": { "name": "Category II residential zone", "nameJa": "第2種住居地域", "category": "residential" },
+    "7": { "name": "Quasi-residential zone", "nameJa": "準住居地域", "category": "residential" },
+    "8": { "name": "Rural residential zone", "nameJa": "田園住居地域", "category": "lowRise" },
+    "9": { "name": "Neighborhood commercial zone", "nameJa": "近隣商業地域", "category": "commercial" },
+    "10": { "name": "Commercial zone", "nameJa": "商業地域", "category": "commercial" },
+    "11": { "name": "Quasi-industrial zone", "nameJa": "準工業地域", "category": "industrial" },
+    "12": { "name": "Industrial zone", "nameJa": "工業地域", "category": "industrial" },
+    "13": { "name": "Exclusively industrial zone", "nameJa": "工業専用地域", "category": "industrial" }
   },
   "rules": {
     "lowRise": {
-      "road": { "slope": 1.25, "law": "法56条1項1号・別表第3(一)" },
+      "road": { "slope": 1.25, "law": "BSA Art. 56(1) item 1, Appended Table 3 (1)", "lawJa": "法56条1項1号・別表第3(一)" },
       "adjacent": null,
-      "north": { "rise": 5, "slope": 1.25, "law": "法56条1項3号" },
-      "absoluteHeight": { "law": "法55条1項（10 m または 12 m を都市計画で定める）" },
+      "north": { "rise": 5, "slope": 1.25, "law": "BSA Art. 56(1) item 3", "lawJa": "法56条1項3号" },
+      "absoluteHeight": { "law": "BSA Art. 55(1) (10 m or 12 m, set by city planning)", "lawJa": "法55条1項（10 m または 12 m を都市計画で定める）" },
       "roadWidthFactor": 0.4
     },
     "midRise": {
-      "road": { "slope": 1.25, "law": "法56条1項1号・別表第3(一)" },
-      "adjacent": { "rise": 20, "slope": 1.25, "law": "法56条1項2号イ" },
-      "north": { "rise": 10, "slope": 1.25, "law": "法56条1項3号", "exemptWithShadowRegulation": true },
+      "road": { "slope": 1.25, "law": "BSA Art. 56(1) item 1, Appended Table 3 (1)", "lawJa": "法56条1項1号・別表第3(一)" },
+      "adjacent": { "rise": 20, "slope": 1.25, "law": "BSA Art. 56(1) item 2(a)", "lawJa": "法56条1項2号イ" },
+      "north": { "rise": 10, "slope": 1.25, "law": "BSA Art. 56(1) item 3", "lawJa": "法56条1項3号", "exemptWithShadowRegulation": true },
       "absoluteHeight": null,
       "roadWidthFactor": 0.4
     },
     "residential": {
-      "road": { "slope": 1.25, "law": "法56条1項1号・別表第3(一)" },
-      "adjacent": { "rise": 20, "slope": 1.25, "law": "法56条1項2号イ" },
+      "road": { "slope": 1.25, "law": "BSA Art. 56(1) item 1, Appended Table 3 (1)", "lawJa": "法56条1項1号・別表第3(一)" },
+      "adjacent": { "rise": 20, "slope": 1.25, "law": "BSA Art. 56(1) item 2(a)", "lawJa": "法56条1項2号イ" },
       "north": null,
       "absoluteHeight": null,
       "roadWidthFactor": 0.4
     },
     "commercial": {
-      "road": { "slope": 1.5, "law": "法56条1項1号・別表第3(二)" },
-      "adjacent": { "rise": 31, "slope": 2.5, "law": "法56条1項2号ハ" },
+      "road": { "slope": 1.5, "law": "BSA Art. 56(1) item 1, Appended Table 3 (2)", "lawJa": "法56条1項1号・別表第3(二)" },
+      "adjacent": { "rise": 31, "slope": 2.5, "law": "BSA Art. 56(1) item 2(c)", "lawJa": "法56条1項2号ハ" },
       "north": null,
       "absoluteHeight": null,
       "roadWidthFactor": 0.6
     },
     "industrial": {
-      "road": { "slope": 1.5, "law": "法56条1項1号・別表第3(三)" },
-      "adjacent": { "rise": 31, "slope": 2.5, "law": "法56条1項2号ハ" },
+      "road": { "slope": 1.5, "law": "BSA Art. 56(1) item 1, Appended Table 3 (3)", "lawJa": "法56条1項1号・別表第3(三)" },
+      "adjacent": { "rise": 31, "slope": 2.5, "law": "BSA Art. 56(1) item 2(c)", "lawJa": "法56条1項2号ハ" },
       "north": null,
       "absoluteHeight": null,
       "roadWidthFactor": 0.6
@@ -74,8 +74,8 @@
   "tokyoHeightDistricts": {
     "_law": "東京都 高度地区（斜線型、23区）。真北方向の隣地境界線または前面道路の反対側の境界線までの水平距離 d に対する高さの上限。",
     "_verify": "TODO(legal-review): formulas typed from memory of the Tokyo 高度地区 text; confirm with the 都市計画図書 before relying on them.",
-    "1": { "name": "第1種高度地区", "segments": [{ "rise": 5, "slope": 0.6, "from": 0 }] },
-    "2": { "name": "第2種高度地区", "segments": [{ "rise": 5, "slope": 1.25, "from": 0 }, { "rise": 15, "slope": 0.6, "from": 8 }] },
-    "3": { "name": "第3種高度地区", "segments": [{ "rise": 10, "slope": 1.25, "from": 0 }, { "rise": 20, "slope": 0.6, "from": 8 }] }
+    "1": { "name": "Category 1 height control district (Tokyo)", "nameJa": "第1種高度地区", "segments": [{ "rise": 5, "slope": 0.6, "from": 0 }] },
+    "2": { "name": "Category 2 height control district (Tokyo)", "nameJa": "第2種高度地区", "segments": [{ "rise": 5, "slope": 1.25, "from": 0 }, { "rise": 15, "slope": 0.6, "from": 8 }] },
+    "3": { "name": "Category 3 height control district (Tokyo)", "nameJa": "第3種高度地区", "segments": [{ "rise": 10, "slope": 1.25, "from": 0 }, { "rise": 20, "slope": 0.6, "from": 8 }] }
   }
 }

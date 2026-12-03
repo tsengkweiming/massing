@@ -25,11 +25,11 @@ export interface ComfortClass {
 
 /** Lawson (LDDC) comfort classes, 5% exceedance thresholds. */
 export const LAWSON: readonly ComfortClass[] = [
-  { id: 'sitting', label: '久坐（咖啡座）', maxSpeed: 4, color: [46, 125, 200] },
-  { id: 'standing', label: '短暫停留（公車站、入口）', maxSpeed: 6, color: [76, 175, 120] },
-  { id: 'strolling', label: '散步', maxSpeed: 8, color: [230, 200, 60] },
-  { id: 'walking', label: '快步通行', maxSpeed: 10, color: [240, 140, 40] },
-  { id: 'uncomfortable', label: '不舒適', maxSpeed: Infinity, color: [210, 50, 50] },
+  { id: 'sitting', label: 'Sitting (cafe seating)', maxSpeed: 4, color: [46, 125, 200] },
+  { id: 'standing', label: 'Standing (bus stops, entrances)', maxSpeed: 6, color: [76, 175, 120] },
+  { id: 'strolling', label: 'Strolling', maxSpeed: 8, color: [230, 200, 60] },
+  { id: 'walking', label: 'Business walking', maxSpeed: 10, color: [240, 140, 40] },
+  { id: 'uncomfortable', label: 'Uncomfortable', maxSpeed: Infinity, color: [210, 50, 50] },
 ];
 
 export function lawsonClass(speed: number): ComfortClass {

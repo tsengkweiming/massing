@@ -25,10 +25,10 @@ function rectAround(lon: number, lat: number, w: number, d: number): LonLat[] {
 export const DEMO_SITES: readonly DemoSite[] = [
   {
     id: 'nishihara',
-    label: '渋谷区西原：第1種低層住居専用地域',
+    label: 'Nishihara, Shibuya City: Category I exclusively low-rise residential zone',
     ring: rectAround(139.6793, 35.6736, 18, 24),
     roads: [{ edge: 0, width: 4 }],
-    note: '代々木上原與幡ヶ谷之間的住宅地。斜線都過，卻被日影規制擋下的典型案例。',
+    note: 'Residential area between Yoyogi-Uehara and Hatagaya. A typical case that clears every setback plane but is stopped by the shadow regulation.',
   },
 ];
 

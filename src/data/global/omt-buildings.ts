@@ -28,7 +28,7 @@ import { HEIGHT_FROM_GEOMETRY, HEIGHT_GUESSED, type MemoryBuilding, packFromBuil
 export const OMT_TILEJSON_URL = 'https://tiles.openfreemap.org/planet';
 export const OMT_ZOOM = 14;
 export const OMT_DEFAULT_HEIGHT = 5;
-export const OMT_LICENSE = '© OpenStreetMap contributors（ODbL），切片 OpenFreeMap';
+export const OMT_LICENSE = '© OpenStreetMap contributors (ODbL), tiles by OpenFreeMap';
 
 export interface TileId {
   z: number;

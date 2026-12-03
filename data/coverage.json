@@ -3,7 +3,7 @@
   "packs": [
     {
       "id": "nishihara",
-      "name": "渋谷区西原 500 m（PLATEAU 2025）",
+      "name": "Nishihara, Shibuya 500 m (PLATEAU 2025)",
       "country": "JP",
       "bbox": [
         139.6735094,
@@ -14,21 +14,21 @@
       "path": "packs/nishihara/",
       "layers": {
         "buildings": {
-          "source": "PLATEAU 2025 LOD1（2889 棟）",
-          "license": "出典：国土交通省 Project PLATEAU（CC BY 4.0）",
-          "note": "無建築年、391 棟樓層數不明"
+          "source": "PLATEAU 2025 LOD1 (2889 buildings)",
+          "license": "Source: MLIT Project PLATEAU (CC BY 4.0)",
+          "note": "No construction years; 391 buildings without storey count"
         },
         "zoning": {
-          "source": "PLATEAU 都市計画決定情報（用途地域 33、高度地区 20、防火 3）",
-          "license": "出典：国土交通省 Project PLATEAU（CC BY 4.0）",
-          "note": "斜線型高度地区的種別不在資料內，需手動選擇"
+          "source": "PLATEAU city planning data (33 use districts, 20 height control districts, 3 fire districts)",
+          "license": "Source: MLIT Project PLATEAU (CC BY 4.0)",
+          "note": "The class of slant-plane height control districts is not in the data; choose it manually"
         }
       },
       "zoningFile": "zoning.geojson"
     },
     {
       "id": "shibuya-station",
-      "name": "渋谷駅 500 m（PLATEAU 2025）",
+      "name": "Shibuya Station 500 m (PLATEAU 2025)",
       "country": "JP",
       "bbox": [
         139.6958183,
@@ -39,9 +39,9 @@
       "path": "packs/shibuya-station/",
       "layers": {
         "buildings": {
-          "source": "PLATEAU 2025 LOD1+LOD2（1488 棟）",
-          "license": "出典：国土交通省 Project PLATEAU（CC BY 4.0）",
-          "note": "無建築年、255 棟樓層數不明"
+          "source": "PLATEAU 2025 LOD1+LOD2 (1488 buildings)",
+          "license": "Source: MLIT Project PLATEAU (CC BY 4.0)",
+          "note": "No construction years; 255 buildings without storey count"
         }
       }
     }
