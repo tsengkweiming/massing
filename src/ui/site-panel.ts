@@ -18,6 +18,7 @@ import { type Site, type Tool, siteStore } from '@/map/store';
 import { createSiteFrame } from '@/data/crs';
 import { getPack, packForPoint } from '@/data/plateau/pack-cache';
 import { DEMO_SITES, type DemoSite, demoById } from '@/ui/demo-sites';
+import type { EdgeSpec } from '@/zoning/jp/rules';
 import {
   type CoveragePack,
   type CoverageManifest,
@@ -95,6 +96,8 @@ export class SiteApp {
   private sceneOpening = false;
   /** Demo preset to apply once the 3D view is open. */
   private pendingDemo: DemoSite | null = null;
+  /** Zoning edge settings per site, so closing and reopening the 3D view keeps them. */
+  private readonly zoningEdges = new WeakMap<Site, EdgeSpec[]>();
   private manifest: CoverageManifest | null = null;
   private manifestError: string | null = null;
 
@@ -342,11 +345,17 @@ export class SiteApp {
         }
       };
       const windPanel = new WindPanel(view, tabs.hosts['wind']);
-      const zoningPanel = new ZoningPanel(view, tabs.hosts['zoning']!);
+      const remembered = this.zoningEdges.get(site);
+      const zoningPanel = new ZoningPanel(view, tabs.hosts['zoning']!, {
+        ...(remembered ? { edges: remembered } : {}),
+        onEdgesChange: (edges) => this.zoningEdges.set(site, edges),
+      });
       if (this.pendingDemo) {
         const demo = this.pendingDemo;
         this.pendingDemo = null;
         void zoningPanel.applyPreset({ roads: demo.roads });
+      } else if (remembered?.some((e) => e.kind === 'road')) {
+        void zoningPanel.ready.then(() => zoningPanel.generate());
       }
       if (import.meta.env.DEV) {
         (window as unknown as Record<string, unknown>)['__zoning'] = zoningPanel;

@@ -116,11 +116,22 @@ export class ZoningPanel {
   /** Resolves once the zone at the site centre has been read (or failed). */
   readonly ready: Promise<void>;
 
-  constructor(scene: SiteScene, host: HTMLElement) {
+  /** Called whenever the edge settings change, so the caller can keep them for this site. */
+  private readonly onEdgesChange: ((edges: EdgeSpec[]) => void) | undefined;
+
+  /**
+   * `opts.edges`: edge settings remembered from an earlier visit to the same
+   * site (same ring, so the same edge order); ignored if the count differs.
+   */
+  constructor(scene: SiteScene, host: HTMLElement, opts: { edges?: readonly EdgeSpec[]; onEdgesChange?: (edges: EdgeSpec[]) => void } = {}) {
     this.scene = scene;
+    this.onEdgesChange = opts.onEdgesChange;
     // Scene frame (x east, z south) -> (east, north).
     this.ring = ccw(scene.siteLocal.map(([x, z]) => [x, -z] as Vec2));
-    this.edges = this.ring.map(() => ({ kind: 'adjacent' }));
+    this.edges =
+      opts.edges && opts.edges.length === this.ring.length
+        ? opts.edges.map((e) => ({ ...e }))
+        : this.ring.map(() => ({ kind: 'adjacent' }));
 
     this.root = el('div', 'flex flex-col gap-2 text-xs text-neutral-200');
     this.root.append(el('p', 'text-sm font-semibold text-neutral-100', 'Maximum zoning envelope (Japan)'));
@@ -206,6 +217,7 @@ export class ZoningPanel {
     for (const r of preset.roads) {
       if (r.edge < this.edges.length) this.edges[r.edge] = { kind: 'road', roadWidth: r.width, setback: r.setback ?? 0 };
     }
+    this.onEdgesChange?.(this.edges.map((e) => ({ ...e })));
     this.renderEdges();
     await this.generate();
   }
@@ -281,6 +293,7 @@ export class ZoningPanel {
         width.disabled = !road;
         setback.disabled = !road;
         this.edges[k] = road ? { kind: 'road', roadWidth: Math.max(0, Number(width.value) || 0), setback: Math.max(0, Number(setback.value) || 0) } : { kind: 'adjacent' };
+        this.onEdgesChange?.(this.edges.map((e) => ({ ...e })));
         this.drawEdges();
       };
       kind.addEventListener('change', sync);
@@ -363,7 +376,7 @@ export class ZoningPanel {
     try {
       const input = this.input();
       if (!input.edges.some((e) => e.kind === 'road')) {
-        this.result.replaceChildren(el('p', 'text-amber-300', 'Set at least one edge to Road (road frontage requirement, BSA Art. 43).'));
+        this.result.replaceChildren(el('p', 'text-amber-300', 'Set at least one edge to Road in the site boundary list below, with its width (road frontage requirement, BSA Art. 43). The tool has no road data yet, so all edges start as adjacent lots.'));
         return;
       }
       const rules = jpRules(input);
